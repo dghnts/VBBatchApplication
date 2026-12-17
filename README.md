@@ -1,0 +1,80 @@
+# VBSampleApp
+
+VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソールバッチで構成されるプロジェクトです。既存のフォームアプリはカード明細を扱い、バッチはレシートをSQLiteへ登録して購入月別の集計CSVを出力します。
+
+## 必要な環境
+
+- Windows
+- .NET Framework 4.8.1 Developer Pack
+- .NET SDK
+
+バッチの初回ビルドではNuGetパッケージの復元が必要です。
+
+## ビルド
+
+リポジトリのルートで実行します。
+
+```powershell
+dotnet restore .\VBSampleApp.slnx
+dotnet build .\VBSampleApp.slnx -c Release
+```
+
+既存のフォームアプリは `.\bin\Release\VBSampleApp.exe` から起動できます。バッチのヘルプは次のコマンドで表示します。
+
+```powershell
+dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --help
+```
+
+## バッチの使い方
+
+バッチのデータと作業フォルダーは `%LOCALAPPDATA%\VBSampleApp\` の下に作成されます。
+
+| 用途 | 保存先 |
+|---|---|
+| SQLiteデータベース | `Data\receipts.db` |
+| 取込CSV | `Input\` |
+| 正常処理したCSV | `Processed\` |
+| 月別集計CSV | `Output\monthly_summary.csv` |
+| 実行ログ | `Logs\` |
+| 入力テンプレート | `receipt-template.csv` |
+
+利用可能なコマンド:
+
+```powershell
+# 入力CSVを処理し、月別集計を出力
+dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --run
+
+# テンプレートを作成（既存ファイルは上書きしない）
+dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --create-template
+
+# 支払方法・費目の現在の選択肢を表示
+dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --show-options
+
+# 訂正用に、登録済みレシートをID付きCSVへ出力
+dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --export-corrections .\receipts-for-correction.csv
+```
+
+引数を省略して起動した場合も `--run` と同じ処理を行います。初期選択肢は支払方法が「現金、クレジットカード、デビットカード、電子マネー、QRコード決済、商品券、その他」、費目が「食費、日用品、医薬品、衣料品、その他」です。これらの値は初回実装の初期値であり、選択肢を編集する画面はありません。
+
+## 入力CSV
+
+UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
+
+```csv
+レシートID,購入日,店舗名,合計金額,支払方法,費目
+,2026-12-17,サンプルスーパー,2480,現金,食費
+```
+
+新しいレシートではIDを空欄にします。購入日は `yyyy-MM-dd`、金額は税込の円単位整数で、返金は負数にします。支払方法と費目は空欄にできますが、入力する場合は `--show-options` に表示される選択肢と一致させてください。訂正時は `--export-corrections` で出力したIDを維持して再取込すると、同じレシートが更新されます。
+
+入力ファイルの内容はSHA-256で判定します。同一内容を再投入しても二重登録しません。形式エラーのファイルは `Input\` に残り、同じ内容のままでは再処理されません。修正後は次回実行で再検証されます。形式エラーがあっても他のファイルは処理し、バッチ全体は終了コード `1` で失敗を返します。ログには処理結果とエラー理由を記録し、レシート行の内容は記録しません。ログは6か月を超えると削除されます。
+
+## 運用上の未完了事項
+
+- タスク スケジューラへの登録と、毎週月曜日8:00・ログオン中のみ実行する設定
+- システム障害時のロールバック経路の検証と、自動テストの整備
+- 支払方法・費目の初期選択肢の確認
+- CSVの分割単位や、異なるファイル間で同じレシートを登録する場合の運用ルール
+- USBバックアップ（初回実装の対象外）
+
+要件・合意事項の詳細と進捗は [BATCH_EUC_WORK_PLAN.md](BATCH_EUC_WORK_PLAN.md) を参照してください。
