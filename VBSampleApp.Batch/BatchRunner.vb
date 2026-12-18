@@ -9,18 +9,22 @@ Namespace VBSampleApp.Batch
     Friend NotInheritable Class BatchRunner
         Private ReadOnly paths As AppPaths
 
+        'パスクラスの初期化(パスの設定)'
         Public Sub New(paths As AppPaths)
             Me.paths = paths
         End Sub
 
         Public Function Run() As Integer
+            'パスのディレクトリを作成する'
             paths.EnsureDirectories()
 
+            'logの出力'
             Using logger As New BatchLogger(paths.LogDirectory)
                 Dim validationFailure = False
                 Dim systemFailure = False
                 Dim database As New ReceiptDatabase()
 
+                '出力を開始'
                 Try
                     database.Initialize()
                     If Not File.Exists(paths.TemplatePath) Then ReceiptCsv.WriteTemplate(paths.TemplatePath)
@@ -31,8 +35,10 @@ Namespace VBSampleApp.Batch
                         ToArray()
 
                     For Each inputPath In inputFiles
+                        'ファイル名を取得'
                         Dim fileName = Path.GetFileName(inputPath)
                         Dim contentHash As String
+                        'ファイルのハッシュ値を計算する'
                         Try
                             contentHash = ComputeSha256(inputPath)
                         Catch ex As Exception
@@ -42,6 +48,7 @@ Namespace VBSampleApp.Batch
                         End Try
 
                         Dim existingStatus As String
+                        'ファイルの取り込み状況を確認する'
                         Try
                             existingStatus = database.GetFileStatus(contentHash)
                         Catch ex As Exception
@@ -50,6 +57,7 @@ Namespace VBSampleApp.Batch
                             Exit For
                         End Try
 
+                        'ファイルの取り込み状況に応じて処理を分ける'
                         If String.Equals(existingStatus, "Imported", StringComparison.Ordinal) Then
                             Try
                                 MoveToProcessed(inputPath, paths.ProcessedDirectory)
@@ -62,6 +70,7 @@ Namespace VBSampleApp.Batch
                             Continue For
                         End If
 
+                        '前回の形式エラーが未修正の場合は処理を省略する'
                         If String.Equals(existingStatus, "Invalid", StringComparison.Ordinal) Then
                             validationFailure = True
                             logger.Warning($"前回の形式エラーが未修正のため処理を省略しました: {fileName}")
@@ -69,6 +78,7 @@ Namespace VBSampleApp.Batch
                         End If
 
                         Dim receiptFile As ReceiptFile
+                        'CSVファイルを読み込む'
                         Try
                             receiptFile = ReceiptCsv.Read(
                                 inputPath,
@@ -98,6 +108,7 @@ Namespace VBSampleApp.Batch
                         End Try
 
                         Dim databaseCommitted = False
+                        'CSVファイルをデータベースに取り込む'
                         Try
                             Dim importedCount = database.ImportFile(contentHash, fileName, receiptFile.Records)
                             If importedCount < 0 Then
@@ -123,6 +134,7 @@ Namespace VBSampleApp.Batch
                         End Try
                     Next
 
+                    '集計CSVを出力する'
                     Try
                         WriteMonthlySummary(database, paths.SummaryPath)
                     Catch ex As Exception
@@ -130,19 +142,23 @@ Namespace VBSampleApp.Batch
                         systemFailure = True
                     End Try
 
+                    'システムエラーの確認'
                     If systemFailure Then
                         logger.Error("システムエラーによりバッチ処理を失敗として終了します。")
                         Return 1
                     End If
 
+                    '形式エラーの確認'
                     If validationFailure Then
                         logger.Error("形式エラーが残っているため、バッチ処理を失敗として終了します。")
                         Return 1
                     End If
 
+                    'バッチ処理の正常終了'
                     logger.Information("バッチ処理が正常に完了しました。")
                     Return 0
                 Catch ex As Exception
+                    'バッチ処理の継続ができないシステムエラーが発生した場合'
                     logger.Error($"バッチ処理を継続できません: {ex.Message}")
                     Return 1
                 End Try

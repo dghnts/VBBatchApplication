@@ -14,14 +14,6 @@ Namespace VBSampleApp.Batch
     End Class
 
     Friend NotInheritable Class ReceiptDatabase
-        Private Shared ReadOnly PaymentMethodChoices As String() = {
-            "現金", "クレジットカード", "デビットカード", "電子マネー", "QRコード決済", "商品券", "その他"
-        }
-
-        Private Shared ReadOnly CategoryChoices As String() = {
-            "食費", "日用品", "医薬品", "衣料品", "その他"
-        }
-
         Private ReadOnly connectionString As String
 
         Private Shared Function ReadSql(name As String) As String
@@ -62,20 +54,17 @@ Namespace VBSampleApp.Batch
                 Using command = connection.CreateCommand()
                     command.CommandText = ReadSql("initialize")
                     command.ExecuteNonQuery()
+                    command.CommandText = ReadSql("seedOption")
+                    command.ExecuteNonQuery()
                 End Using
             End Using
-
-            SeedOptions("PaymentMethod", PaymentMethodChoices)
-            SeedOptions("Category", CategoryChoices)
         End Sub
 
         Public Function GetOptions(optionType As String) As HashSet(Of String)
             Dim values As New HashSet(Of String)(StringComparer.Ordinal)
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText =
-                        "SELECT OptionValue FROM dbo.ReceiptOptions " &
-                        "WHERE OptionType = @type ORDER BY SortOrder, OptionValue;"
+                    command.CommandText = ReadSql("getOptions")
                     command.Parameters.AddWithValue("@type", optionType)
                     Using reader = command.ExecuteReader()
                         While reader.Read()
@@ -98,7 +87,7 @@ Namespace VBSampleApp.Batch
         Public Function GetFileStatus(contentHash As String) As String
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = "SELECT Status FROM dbo.ImportedFiles WHERE ContentHash = @hash;"
+                    command.CommandText = ReadSql("getFileStatus")
                     command.Parameters.AddWithValue("@hash", contentHash)
                     Dim value = command.ExecuteScalar()
                     If value Is Nothing OrElse value Is DBNull.Value Then Return Nothing
@@ -113,10 +102,7 @@ Namespace VBSampleApp.Batch
                                     message As String)
             Using connection = OpenConnection()
                 Using transaction = connection.BeginTransaction()
-                    Using command As New SqlCommand(ReadSql("saveStatus"), connection, transaction)
-                        AddFileParameters(command, contentHash, fileName, status, message)
-                        command.ExecuteNonQuery()
-                    End Using
+                    SaveStatus(transaction, contentHash, fileName, status, message)
                     transaction.Commit()
                 End Using
             End Using
@@ -127,19 +113,11 @@ Namespace VBSampleApp.Batch
                                    records As IReadOnlyList(Of ReceiptRecord)) As Integer
             Using connection = OpenConnection()
                 Using transaction = connection.BeginTransaction()
-                    Using checkCommand = connection.CreateCommand()
-                        checkCommand.Transaction = transaction
-                        checkCommand.CommandText =
-                            "SELECT Status FROM dbo.ImportedFiles WITH (UPDLOCK, HOLDLOCK) WHERE ContentHash = @hash;"
-                        checkCommand.Parameters.AddWithValue("@hash", contentHash)
-                        Dim status = checkCommand.ExecuteScalar()
-                        If status IsNot Nothing AndAlso
-                           String.Equals(Convert.ToString(status, CultureInfo.InvariantCulture),
-                                         "Imported", StringComparison.Ordinal) Then
-                            transaction.Rollback()
-                            Return -1
-                        End If
-                    End Using
+                    ' 取込履歴はレシートと同じトランザクションで確定する。
+                    If Not SaveStatus(transaction, contentHash, fileName, "Imported", String.Empty) Then
+                        transaction.Rollback()
+                        Return -1
+                    End If
 
                     Dim saveReceipt = ReadSql("saveReceipt")
                     For Each record In records
@@ -154,13 +132,6 @@ Namespace VBSampleApp.Batch
                             command.ExecuteNonQuery()
                         End Using
                     Next
-
-                    Using fileCommand = connection.CreateCommand()
-                        fileCommand.Transaction = transaction
-                        fileCommand.CommandText = ReadSql("saveStatus")
-                        AddFileParameters(fileCommand, contentHash, fileName, "Imported", String.Empty)
-                        fileCommand.ExecuteNonQuery()
-                    End Using
 
                     transaction.Commit()
                     Return records.Count
@@ -190,9 +161,7 @@ Namespace VBSampleApp.Batch
             Dim rows As New List(Of ReceiptRecord)()
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText =
-                        "SELECT ReceiptId, PurchaseDate, StoreName, TotalAmount, PaymentMethod, Category " &
-                        "FROM dbo.Receipts ORDER BY PurchaseDate, ReceiptId;"
+                    command.CommandText = ReadSql("exportReceipts")
                     Using reader = command.ExecuteReader()
                         While reader.Read()
                             rows.Add(New ReceiptRecord With {
@@ -210,26 +179,6 @@ Namespace VBSampleApp.Batch
             Return rows
         End Function
 
-        Private Sub SeedOptions(optionType As String, values As IEnumerable(Of String))
-            Using connection = OpenConnection()
-                Using transaction = connection.BeginTransaction()
-                    Dim sortOrder = 0
-                    For Each value In values
-                        Using command = connection.CreateCommand()
-                            command.Transaction = transaction
-                            command.CommandText = ReadSql("seedOption")
-                            command.Parameters.AddWithValue("@type", optionType)
-                            command.Parameters.AddWithValue("@value", value)
-                            command.Parameters.AddWithValue("@sort", sortOrder)
-                            command.ExecuteNonQuery()
-                        End Using
-                        sortOrder += 1
-                    Next
-                    transaction.Commit()
-                End Using
-            End Using
-        End Sub
-
         Private Function OpenConnection() As SqlConnection
             Dim connection As New SqlConnection(connectionString)
             Try
@@ -241,15 +190,15 @@ Namespace VBSampleApp.Batch
             End Try
         End Function
 
-        Private Shared Sub AddFileParameters(command As SqlCommand,
-                                             contentHash As String,
-                                             fileName As String,
-                                             status As String,
-                                             message As String)
-            command.Parameters.AddWithValue("@hash", contentHash)
-            command.Parameters.AddWithValue("@name", fileName)
-            command.Parameters.AddWithValue("@status", status)
-            command.Parameters.AddWithValue("@message", message)
-        End Sub
+        Private Shared Function SaveStatus(transaction As SqlTransaction, contentHash As String,
+                                           fileName As String, status As String, message As String) As Boolean
+            Using command As New SqlCommand(ReadSql("saveStatus"), transaction.Connection, transaction)
+                command.Parameters.AddWithValue("@hash", contentHash)
+                command.Parameters.AddWithValue("@name", fileName)
+                command.Parameters.AddWithValue("@status", status)
+                command.Parameters.AddWithValue("@message", message)
+                Return CBool(command.ExecuteScalar())
+            End Using
+        End Function
     End Class
 End Namespace

@@ -11,6 +11,7 @@ Namespace VBSampleApp.Batch
         Private ReadOnly writer As StreamWriter
 
         Public Sub New(logDirectory As String)
+
             RemoveExpiredLogs(logDirectory)
             Dim logPath = Path.Combine(logDirectory, "batch-" & DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture) & ".log")
             writer = New StreamWriter(logPath, True, New UTF8Encoding(True)) With {

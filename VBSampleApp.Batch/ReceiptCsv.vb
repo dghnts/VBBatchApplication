@@ -166,11 +166,14 @@ Namespace VBSampleApp.Batch
 
         Private Shared Sub EnsureUtf8Bom(path As String)
             Using stream As New FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
+                'ファイルサイズが3バイト未満の場合はBOM付きではないと判断する'
                 If stream.Length < 3 Then
                     Throw New ReceiptValidationException("CSVはUTF-8 BOM付きで保存してください。")
                 End If
 
+                '先頭の3バイトがBOMかどうかを確認する'
                 Dim bom(2) As Byte
+                '先頭の3バイトを読み込む'
                 If stream.Read(bom, 0, bom.Length) <> bom.Length OrElse
                    bom(0) <> &HEF OrElse bom(1) <> &HBB OrElse bom(2) <> &HBF Then
                     Throw New ReceiptValidationException("CSVはUTF-8 BOM付きで保存してください。")
@@ -180,6 +183,7 @@ Namespace VBSampleApp.Batch
 
         Private Shared Function Escape(value As String) As String
             If value Is Nothing Then Return String.Empty
+            '値にカンマ、ダブルクォート、改行が含まれていない場合はそのまま返す'
             If value.IndexOfAny({","c, """"c, ChrW(13), ChrW(10)}) < 0 Then Return value
             Return """" & value.Replace("""", """""") & """"
         End Function
