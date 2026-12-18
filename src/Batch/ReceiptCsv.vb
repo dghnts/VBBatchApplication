@@ -48,7 +48,7 @@ Namespace VBSampleApp.Batch
             Dim records As New List(Of ReceiptRecord)()
             Dim seenIds As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
 
-            Using reader As New StreamReader(path, New UTF8Encoding(False, True), True)
+            Using reader As New StreamReader(path, New UTF8Encoding(True, True), False)
                 Using parser As New TextFieldParser(reader)
                     parser.SetDelimiters(",")
                     parser.HasFieldsEnclosedInQuotes = True
