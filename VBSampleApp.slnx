@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="src/App/App.vbproj" Id="8f448ec2-cd05-45db-a579-5888b61a7066" />
   <Project Path="src/Batch/Batch.vbproj" />
+  <Project Path="tests/Unit/UnitTests.vbproj" />
 </Solution>

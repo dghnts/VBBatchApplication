@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.5" />
+    <InternalsVisibleTo Include="VBSampleApp.Batch.Tests" />
     <Reference Include="System.Configuration" />
     <EmbeddedResource Include="Sql\*.sql" LogicalName="Sql.%(Filename)%(Extension)" />
   </ItemGroup>
