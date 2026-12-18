@@ -1,12 +1,13 @@
 # VBSampleApp
 
-VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソールバッチで構成されるプロジェクトです。既存のフォームアプリはカード明細を扱い、バッチはレシートをSQLiteへ登録して購入月別の集計CSVを出力します。
+VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソールバッチで構成されるプロジェクトです。既存のフォームアプリはカード明細を扱い、バッチはレシートをSQL Server 2025 LocalDBへ登録して購入月別の集計CSVを出力します。
 
 ## 必要な環境
 
 - Windows
 - .NET Framework 4.8.1 Developer Pack
 - .NET SDK
+- SQL Server 2025 Express LocalDB（MSSQLLocalDB インスタンス）
 
 バッチの初回ビルドではNuGetパッケージの復元が必要です。
 
@@ -27,11 +28,14 @@ dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --help
 
 ## バッチの使い方
 
-バッチのデータと作業フォルダーは `%LOCALAPPDATA%\VBSampleApp\` の下に作成されます。
+接続先は [App.config](VBSampleApp.Batch/App.config) の `Receipts` で指定します。既定は Windows 認証の `(localdb)\MSSQLLocalDB`、DB名は `VBSampleAppReceipts` です。初回に `--show-options` を実行すると、入力CSVを処理せずにDB・テーブル・選択肢を作成し、接続を確認できます。タスク スケジューラでも同じWindowsユーザーを指定してください。
+
+[sql](VBSampleApp.Batch/sql/) 内の `.sql` はビルド時にEXEへ埋め込まれます。変更後は再ビルドしてください。既存のSQLiteファイルは自動移行されません。旧データがある場合は、集計CSVを上書きする `--run` の前にデータと取込履歴を移行してください。
+
+CSVとログの作業フォルダーは `%LOCALAPPDATA%\VBSampleApp\` の下に作成されます。
 
 | 用途 | 保存先 |
 |---|---|
-| SQLiteデータベース | `Data\receipts.db` |
 | 取込CSV | `Input\` |
 | 正常処理したCSV | `Processed\` |
 | 月別集計CSV | `Output\monthly_summary.csv` |

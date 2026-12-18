@@ -9,7 +9,6 @@ Namespace VBSampleApp.Batch
     Friend Module Program
         Public Function Main(args As String()) As Integer
             Try
-                SQLitePCL.Batteries_V2.Init()
                 Dim paths = AppPaths.CreateDefault()
                 paths.EnsureDirectories()
 
@@ -17,7 +16,7 @@ Namespace VBSampleApp.Batch
                     Return New BatchRunner(paths).Run()
                 End If
 
-                Dim database As New ReceiptDatabase(paths.DatabasePath)
+                Dim database As New ReceiptDatabase()
                 database.Initialize()
 
                 Select Case args(0).ToLowerInvariant()

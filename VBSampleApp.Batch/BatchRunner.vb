@@ -19,7 +19,7 @@ Namespace VBSampleApp.Batch
             Using logger As New BatchLogger(paths.LogDirectory)
                 Dim validationFailure = False
                 Dim systemFailure = False
-                Dim database As New ReceiptDatabase(paths.DatabasePath)
+                Dim database As New ReceiptDatabase()
 
                 Try
                     database.Initialize()

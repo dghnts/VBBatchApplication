@@ -2,7 +2,10 @@ Option Strict On
 
 Imports System.Globalization
 Imports System.Linq
-Imports Microsoft.Data.Sqlite
+Imports System.Configuration
+Imports System.Data
+Imports System.IO
+Imports Microsoft.Data.SqlClient
 
 Namespace VBSampleApp.Batch
     Friend NotInheritable Class MonthlyTotal
@@ -21,44 +24,43 @@ Namespace VBSampleApp.Batch
 
         Private ReadOnly connectionString As String
 
-        Public Sub New(databasePath As String)
-            Dim builder As New SqliteConnectionStringBuilder With {
-                .DataSource = databasePath,
-                .Mode = SqliteOpenMode.ReadWriteCreate
-            }
-            connectionString = builder.ToString()
+        Private Shared Function ReadSql(name As String) As String
+            Using stream = GetType(ReceiptDatabase).Assembly.GetManifestResourceStream("Sql." & name & ".sql")
+                If stream Is Nothing Then Throw New InvalidOperationException("SQLが見つかりません: " & name)
+                Using reader As New StreamReader(stream)
+                    Return reader.ReadToEnd()
+                End Using
+            End Using
+        End Function
+
+        Public Sub New()
+            connectionString = ConfigurationManager.ConnectionStrings("Receipts")?.ConnectionString
+            If String.IsNullOrWhiteSpace(connectionString) Then
+                Throw New ConfigurationErrorsException("Receipts の接続文字列がありません。")
+            End If
         End Sub
 
         Public Sub Initialize()
+            Dim builder As New SqlConnectionStringBuilder(connectionString)
+            Dim databaseName = builder.InitialCatalog
+            If String.IsNullOrWhiteSpace(databaseName) OrElse databaseName.Length > 128 OrElse
+                {"master", "model", "msdb", "tempdb"}.Contains(databaseName, StringComparer.OrdinalIgnoreCase) Then
+                Throw New ConfigurationErrorsException("専用のデータベース名を指定してください。")
+            End If
+
+            builder.InitialCatalog = "master"
+            Using master As New SqlConnection(builder.ConnectionString)
+                master.Open()
+                Using command = master.CreateCommand()
+                    command.CommandText = ReadSql("createDatabase")
+                    command.Parameters.AddWithValue("@database", databaseName)
+                    command.ExecuteNonQuery()
+                End Using
+            End Using
+
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText =
-                        "PRAGMA journal_mode = WAL;" &
-                        "PRAGMA foreign_keys = ON;" &
-                        "PRAGMA busy_timeout = 5000;" &
-                        "CREATE TABLE IF NOT EXISTS Receipts (" &
-                        "ReceiptId TEXT NOT NULL PRIMARY KEY," &
-                        "PurchaseDate TEXT NOT NULL," &
-                        "StoreName TEXT NOT NULL," &
-                        "TotalAmount INTEGER NOT NULL," &
-                        "PaymentMethod TEXT NOT NULL," &
-                        "Category TEXT NOT NULL," &
-                        "UpdatedUtc TEXT NOT NULL" &
-                        ");" &
-                        "CREATE INDEX IF NOT EXISTS IX_Receipts_PurchaseDate ON Receipts(PurchaseDate);" &
-                        "CREATE TABLE IF NOT EXISTS ImportedFiles (" &
-                        "ContentHash TEXT NOT NULL PRIMARY KEY," &
-                        "FileName TEXT NOT NULL," &
-                        "Status TEXT NOT NULL," &
-                        "Message TEXT NOT NULL," &
-                        "UpdatedUtc TEXT NOT NULL" &
-                        ");" &
-                        "CREATE TABLE IF NOT EXISTS ReceiptOptions (" &
-                        "OptionType TEXT NOT NULL," &
-                        "OptionValue TEXT NOT NULL," &
-                        "SortOrder INTEGER NOT NULL," &
-                        "PRIMARY KEY (OptionType, OptionValue)" &
-                        ");"
+                    command.CommandText = ReadSql("initialize")
                     command.ExecuteNonQuery()
                 End Using
             End Using
@@ -72,9 +74,9 @@ Namespace VBSampleApp.Batch
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
                     command.CommandText =
-                        "SELECT OptionValue FROM ReceiptOptions " &
-                        "WHERE OptionType = $type ORDER BY SortOrder, OptionValue;"
-                    command.Parameters.AddWithValue("$type", optionType)
+                        "SELECT OptionValue FROM dbo.ReceiptOptions " &
+                        "WHERE OptionType = @type ORDER BY SortOrder, OptionValue;"
+                    command.Parameters.AddWithValue("@type", optionType)
                     Using reader = command.ExecuteReader()
                         While reader.Read()
                             values.Add(reader.GetString(0))
@@ -96,8 +98,8 @@ Namespace VBSampleApp.Batch
         Public Function GetFileStatus(contentHash As String) As String
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = "SELECT Status FROM ImportedFiles WHERE ContentHash = $hash;"
-                    command.Parameters.AddWithValue("$hash", contentHash)
+                    command.CommandText = "SELECT Status FROM dbo.ImportedFiles WHERE ContentHash = @hash;"
+                    command.Parameters.AddWithValue("@hash", contentHash)
                     Dim value = command.ExecuteScalar()
                     If value Is Nothing OrElse value Is DBNull.Value Then Return Nothing
                     Return Convert.ToString(value, CultureInfo.InvariantCulture)
@@ -110,12 +112,12 @@ Namespace VBSampleApp.Batch
                                     status As String,
                                     message As String)
             Using connection = OpenConnection()
-                Using command = connection.CreateCommand()
-                    command.CommandText =
-                        "INSERT OR REPLACE INTO ImportedFiles(ContentHash, FileName, Status, Message, UpdatedUtc) " &
-                        "VALUES($hash, $name, $status, $message, $updated);"
-                    AddFileParameters(command, contentHash, fileName, status, message)
-                    command.ExecuteNonQuery()
+                Using transaction = connection.BeginTransaction()
+                    Using command As New SqlCommand(ReadSql("saveStatus"), connection, transaction)
+                        AddFileParameters(command, contentHash, fileName, status, message)
+                        command.ExecuteNonQuery()
+                    End Using
+                    transaction.Commit()
                 End Using
             End Using
         End Sub
@@ -128,8 +130,8 @@ Namespace VBSampleApp.Batch
                     Using checkCommand = connection.CreateCommand()
                         checkCommand.Transaction = transaction
                         checkCommand.CommandText =
-                            "SELECT Status FROM ImportedFiles WHERE ContentHash = $hash;"
-                        checkCommand.Parameters.AddWithValue("$hash", contentHash)
+                            "SELECT Status FROM dbo.ImportedFiles WITH (UPDLOCK, HOLDLOCK) WHERE ContentHash = @hash;"
+                        checkCommand.Parameters.AddWithValue("@hash", contentHash)
                         Dim status = checkCommand.ExecuteScalar()
                         If status IsNot Nothing AndAlso
                            String.Equals(Convert.ToString(status, CultureInfo.InvariantCulture),
@@ -139,40 +141,23 @@ Namespace VBSampleApp.Batch
                         End If
                     End Using
 
+                    Dim saveReceipt = ReadSql("saveReceipt")
                     For Each record In records
-                        Dim receiptId = record.ReceiptId
-                        If String.IsNullOrWhiteSpace(receiptId) Then
-                            receiptId = Guid.NewGuid().ToString("D")
-                        End If
-
-                        Using command = connection.CreateCommand()
-                            command.Transaction = transaction
-                            command.CommandText =
-                                "INSERT INTO Receipts(ReceiptId, PurchaseDate, StoreName, TotalAmount, PaymentMethod, Category, UpdatedUtc) " &
-                                "VALUES($id, $date, $store, $amount, $payment, $category, $updated) " &
-                                "ON CONFLICT(ReceiptId) DO UPDATE SET " &
-                                "PurchaseDate = excluded.PurchaseDate, " &
-                                "StoreName = excluded.StoreName, " &
-                                "TotalAmount = excluded.TotalAmount, " &
-                                "PaymentMethod = excluded.PaymentMethod, " &
-                                "Category = excluded.Category, " &
-                                "UpdatedUtc = excluded.UpdatedUtc;"
-                            command.Parameters.AddWithValue("$id", receiptId)
-                            command.Parameters.AddWithValue("$date", record.PurchaseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
-                            command.Parameters.AddWithValue("$store", record.StoreName)
-                            command.Parameters.AddWithValue("$amount", record.TotalAmount)
-                            command.Parameters.AddWithValue("$payment", record.PaymentMethod)
-                            command.Parameters.AddWithValue("$category", record.Category)
-                            command.Parameters.AddWithValue("$updated", DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture))
+                        Dim receiptId = If(String.IsNullOrWhiteSpace(record.ReceiptId), Guid.NewGuid(), Guid.Parse(record.ReceiptId))
+                        Using command As New SqlCommand(saveReceipt, connection, transaction)
+                            command.Parameters.AddWithValue("@id", receiptId)
+                            command.Parameters.Add("@date", SqlDbType.Date).Value = record.PurchaseDate
+                            command.Parameters.AddWithValue("@store", record.StoreName)
+                            command.Parameters.AddWithValue("@amount", record.TotalAmount)
+                            command.Parameters.AddWithValue("@payment", record.PaymentMethod)
+                            command.Parameters.AddWithValue("@category", record.Category)
                             command.ExecuteNonQuery()
                         End Using
                     Next
 
                     Using fileCommand = connection.CreateCommand()
                         fileCommand.Transaction = transaction
-                        fileCommand.CommandText =
-                            "INSERT OR REPLACE INTO ImportedFiles(ContentHash, FileName, Status, Message, UpdatedUtc) " &
-                            "VALUES($hash, $name, $status, $message, $updated);"
+                        fileCommand.CommandText = ReadSql("saveStatus")
                         AddFileParameters(fileCommand, contentHash, fileName, "Imported", String.Empty)
                         fileCommand.ExecuteNonQuery()
                     End Using
@@ -187,9 +172,7 @@ Namespace VBSampleApp.Batch
             Dim totals As New List(Of MonthlyTotal)()
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText =
-                        "SELECT substr(PurchaseDate, 1, 7) AS Month, SUM(TotalAmount) AS Total " &
-                        "FROM Receipts GROUP BY substr(PurchaseDate, 1, 7) ORDER BY Month;"
+                    command.CommandText = ReadSql("monthlyTotals")
                     Using reader = command.ExecuteReader()
                         While reader.Read()
                             totals.Add(New MonthlyTotal With {
@@ -209,12 +192,12 @@ Namespace VBSampleApp.Batch
                 Using command = connection.CreateCommand()
                     command.CommandText =
                         "SELECT ReceiptId, PurchaseDate, StoreName, TotalAmount, PaymentMethod, Category " &
-                        "FROM Receipts ORDER BY PurchaseDate, ReceiptId;"
+                        "FROM dbo.Receipts ORDER BY PurchaseDate, ReceiptId;"
                     Using reader = command.ExecuteReader()
                         While reader.Read()
                             rows.Add(New ReceiptRecord With {
-                                .ReceiptId = reader.GetString(0),
-                                .PurchaseDate = DateTime.ParseExact(reader.GetString(1), "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                                .ReceiptId = reader.GetGuid(0).ToString("D"),
+                                .PurchaseDate = reader.GetDateTime(1),
                                 .StoreName = reader.GetString(2),
                                 .TotalAmount = reader.GetInt64(3),
                                 .PaymentMethod = reader.GetString(4),
@@ -234,12 +217,10 @@ Namespace VBSampleApp.Batch
                     For Each value In values
                         Using command = connection.CreateCommand()
                             command.Transaction = transaction
-                            command.CommandText =
-                                "INSERT OR IGNORE INTO ReceiptOptions(OptionType, OptionValue, SortOrder) " &
-                                "VALUES($type, $value, $sort);"
-                            command.Parameters.AddWithValue("$type", optionType)
-                            command.Parameters.AddWithValue("$value", value)
-                            command.Parameters.AddWithValue("$sort", sortOrder)
+                            command.CommandText = ReadSql("seedOption")
+                            command.Parameters.AddWithValue("@type", optionType)
+                            command.Parameters.AddWithValue("@value", value)
+                            command.Parameters.AddWithValue("@sort", sortOrder)
                             command.ExecuteNonQuery()
                         End Using
                         sortOrder += 1
@@ -249,26 +230,26 @@ Namespace VBSampleApp.Batch
             End Using
         End Sub
 
-        Private Function OpenConnection() As SqliteConnection
-            Dim connection As New SqliteConnection(connectionString)
-            connection.Open()
-            Using command = connection.CreateCommand()
-                command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;"
-                command.ExecuteNonQuery()
-            End Using
-            Return connection
+        Private Function OpenConnection() As SqlConnection
+            Dim connection As New SqlConnection(connectionString)
+            Try
+                connection.Open()
+                Return connection
+            Catch
+                connection.Dispose()
+                Throw
+            End Try
         End Function
 
-        Private Shared Sub AddFileParameters(command As SqliteCommand,
+        Private Shared Sub AddFileParameters(command As SqlCommand,
                                              contentHash As String,
                                              fileName As String,
                                              status As String,
                                              message As String)
-            command.Parameters.AddWithValue("$hash", contentHash)
-            command.Parameters.AddWithValue("$name", fileName)
-            command.Parameters.AddWithValue("$status", status)
-            command.Parameters.AddWithValue("$message", message)
-            command.Parameters.AddWithValue("$updated", DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture))
+            command.Parameters.AddWithValue("@hash", contentHash)
+            command.Parameters.AddWithValue("@name", fileName)
+            command.Parameters.AddWithValue("@status", status)
+            command.Parameters.AddWithValue("@message", message)
         End Sub
     End Class
 End Namespace
