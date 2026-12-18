@@ -8,6 +8,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Import Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <!-- Batch combines its VB root namespace with the namespace declared in each file. -->
+    <Import Include="VBSampleApp.Batch.VBSampleApp.Batch" />
     <ProjectReference Include="..\..\src\Batch\Batch.vbproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.10.4" />
