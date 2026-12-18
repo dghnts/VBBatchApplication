@@ -44,7 +44,7 @@ Namespace VBSampleApp.Batch
             Using master As New SqlConnection(builder.ConnectionString)
                 master.Open()
                 Using command = master.CreateCommand()
-                    command.CommandText = ReadSql("createDatabase")
+                    command.CommandText = ReadSql("CreateDatabase")
                     command.Parameters.AddWithValue("@database", databaseName)
                     command.ExecuteNonQuery()
                 End Using
@@ -52,9 +52,9 @@ Namespace VBSampleApp.Batch
 
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = ReadSql("initialize")
+                    command.CommandText = ReadSql("Initialize")
                     command.ExecuteNonQuery()
-                    command.CommandText = ReadSql("seedOption")
+                    command.CommandText = ReadSql("SeedOption")
                     command.ExecuteNonQuery()
                 End Using
             End Using
@@ -64,7 +64,7 @@ Namespace VBSampleApp.Batch
             Dim values As New HashSet(Of String)(StringComparer.Ordinal)
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = ReadSql("getOptions")
+                    command.CommandText = ReadSql("GetOptions")
                     command.Parameters.AddWithValue("@type", optionType)
                     Using reader = command.ExecuteReader()
                         While reader.Read()
@@ -87,7 +87,7 @@ Namespace VBSampleApp.Batch
         Public Function GetFileStatus(contentHash As String) As String
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = ReadSql("getFileStatus")
+                    command.CommandText = ReadSql("GetFileStatus")
                     command.Parameters.AddWithValue("@hash", contentHash)
                     Dim value = command.ExecuteScalar()
                     If value Is Nothing OrElse value Is DBNull.Value Then Return Nothing
@@ -119,7 +119,7 @@ Namespace VBSampleApp.Batch
                         Return -1
                     End If
 
-                    Dim saveReceipt = ReadSql("saveReceipt")
+                    Dim saveReceipt = ReadSql("SaveReceipt")
                     For Each record In records
                         Dim receiptId = If(String.IsNullOrWhiteSpace(record.ReceiptId), Guid.NewGuid(), Guid.Parse(record.ReceiptId))
                         Using command As New SqlCommand(saveReceipt, connection, transaction)
@@ -143,7 +143,7 @@ Namespace VBSampleApp.Batch
             Dim totals As New List(Of MonthlyTotal)()
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = ReadSql("monthlyTotals")
+                    command.CommandText = ReadSql("MonthlyTotals")
                     Using reader = command.ExecuteReader()
                         While reader.Read()
                             totals.Add(New MonthlyTotal With {
@@ -161,7 +161,7 @@ Namespace VBSampleApp.Batch
             Dim rows As New List(Of ReceiptRecord)()
             Using connection = OpenConnection()
                 Using command = connection.CreateCommand()
-                    command.CommandText = ReadSql("exportReceipts")
+                    command.CommandText = ReadSql("ExportReceipts")
                     Using reader = command.ExecuteReader()
                         While reader.Read()
                             rows.Add(New ReceiptRecord With {
@@ -192,7 +192,7 @@ Namespace VBSampleApp.Batch
 
         Private Shared Function SaveStatus(transaction As SqlTransaction, contentHash As String,
                                            fileName As String, status As String, message As String) As Boolean
-            Using command As New SqlCommand(ReadSql("saveStatus"), transaction.Connection, transaction)
+            Using command As New SqlCommand(ReadSql("SaveStatus"), transaction.Connection, transaction)
                 command.Parameters.AddWithValue("@hash", contentHash)
                 command.Parameters.AddWithValue("@name", fileName)
                 command.Parameters.AddWithValue("@status", status)

@@ -2,6 +2,12 @@
 
 VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソールバッチで構成されるプロジェクトです。既存のフォームアプリはカード明細を扱い、バッチはレシートをSQL Server 2025 LocalDBへ登録して購入月別の集計CSVを出力します。
 
+## ディレクトリ構成
+
+- `src/App` は画面アプリ、`src/Batch` はレシート取込バッチです。
+- `tests/Unit` は単体テスト、`tests/Integration` は結合テストの配置先です。
+- `docs` に作業計画書と[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
+
 ## 必要な環境
 
 - Windows
@@ -20,17 +26,17 @@ dotnet restore .\VBSampleApp.slnx
 dotnet build .\VBSampleApp.slnx -c Release
 ```
 
-既存のフォームアプリは `.\bin\Release\VBSampleApp.exe` から起動できます。バッチのヘルプは次のコマンドで表示します。
+既存のフォームアプリは `.\src\App\bin\Release\VBSampleApp.exe` から起動できます。バッチのヘルプは次のコマンドで表示します。
 
 ```powershell
-dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --help
+dotnet run --project .\src\Batch\Batch.vbproj -- --help
 ```
 
 ## バッチの使い方
 
-接続先は [App.config](VBSampleApp.Batch/App.config) の `Receipts` で指定します。既定は Windows 認証の `(localdb)\MSSQLLocalDB`、DB名は `VBSampleAppReceipts` です。初回に `--show-options` を実行すると、入力CSVを処理せずにDB・テーブル・選択肢を作成し、接続を確認できます。タスク スケジューラでも同じWindowsユーザーを指定してください。
+接続先は [App.config](src/Batch/App.config) の `Receipts` で指定します。既定は Windows 認証の `(localdb)\MSSQLLocalDB`、DB名は `VBSampleAppReceipts` です。初回に `--show-options` を実行すると、入力CSVを処理せずにDB・テーブル・選択肢を作成し、接続を確認できます。タスク スケジューラでも同じWindowsユーザーを指定してください。
 
-[sql](VBSampleApp.Batch/sql/) 内の `.sql` はビルド時にEXEへ埋め込まれます。変更後は再ビルドしてください。既存のSQLiteファイルは自動移行されません。旧データがある場合は、集計CSVを上書きする `--run` の前にデータと取込履歴を移行してください。
+[Sql](src/Batch/Sql/) 内の `.sql` はビルド時にEXEへ埋め込まれます。変更後は再ビルドしてください。既存のSQLiteファイルは自動移行されません。旧データがある場合は、集計CSVを上書きする `--run` の前にデータと取込履歴を移行してください。
 
 CSVとログの作業フォルダーは `%LOCALAPPDATA%\VBSampleApp\` の下に作成されます。
 
@@ -46,16 +52,16 @@ CSVとログの作業フォルダーは `%LOCALAPPDATA%\VBSampleApp\` の下に�
 
 ```powershell
 # 入力CSVを処理し、月別集計を出力
-dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --run
+dotnet run --project .\src\Batch\Batch.vbproj -- --run
 
 # テンプレートを作成（既存ファイルは上書きしない）
-dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --create-template
+dotnet run --project .\src\Batch\Batch.vbproj -- --create-template
 
 # 支払方法・費目の現在の選択肢を表示
-dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --show-options
+dotnet run --project .\src\Batch\Batch.vbproj -- --show-options
 
 # 訂正用に、登録済みレシートをID付きCSVへ出力
-dotnet run --project .\VBSampleApp.Batch\VBSampleApp.Batch.vbproj -- --export-corrections .\receipts-for-correction.csv
+dotnet run --project .\src\Batch\Batch.vbproj -- --export-corrections .\receipts-for-correction.csv
 ```
 
 引数を省略して起動した場合も `--run` と同じ処理を行います。初期選択肢は支払方法が「現金、クレジットカード、デビットカード、電子マネー、QRコード決済、商品券、その他」、費目が「食費、日用品、医薬品、衣料品、その他」です。これらの値は初回実装の初期値であり、選択肢を編集する画面はありません。
@@ -81,4 +87,4 @@ UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
 - CSVの分割単位や、異なるファイル間で同じレシートを登録する場合の運用ルール
 - USBバックアップ（初回実装の対象外）
 
-要件・合意事項の詳細と進捗は [BATCH_EUC_WORK_PLAN.md](BATCH_EUC_WORK_PLAN.md) を参照してください。
+要件・合意事項の詳細と進捗は [BATCH_EUC_WORK_PLAN.md](docs/BATCH_EUC_WORK_PLAN.md) を参照してください。
