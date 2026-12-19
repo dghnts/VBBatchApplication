@@ -130,24 +130,52 @@ Namespace VBSampleApp.Batch
                 receiptId = String.Empty
             End If
 
+            ' 購入日の必須チェック
+            If String.IsNullOrWhiteSpace(fields(1)) Then
+                Throw New ReceiptValidationException($"{lineNumber} 行目の「購入日」が空欄です。")
+            End If
+
+            ' 購入日の形式チェック
             Dim purchaseDate As DateTime
-            If Not DateTime.TryParseExact(fields(1), "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                                          DateTimeStyles.None, purchaseDate) Then
-                Throw New ReceiptValidationException($"{lineNumber} 行目の「購入日」を yyyy-MM-dd 形式で指定してください。")
+            If Not DateTime.TryParseExact(fields(1),
+                                          "yyyy-MM-dd",
+                                          CultureInfo.InvariantCulture,
+                                          DateTimeStyles.None,
+                                          purchaseDate) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「購入日」を yyyy-MM-dd 形式で指定してください。")
             End If
 
             If String.IsNullOrWhiteSpace(fields(2)) Then
                 Throw New ReceiptValidationException($"{lineNumber} 行目の「店舗名」が空欄です。")
             End If
 
+            ' 店舗名の改行チェック
+            If fields(2).Contains(vbCr) OrElse
+               fields(2).Contains(vbLf) Then
+
+                Throw New ReceiptValidationException(
+                $"{lineNumber} 行目の「店舗名」に改行を含めることはできません。")
+            End If
+
+            ' 合計金額の必須チェック
+            If String.IsNullOrWhiteSpace(fields(3)) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「合計金額」が空欄です。")
+            End If
+
             Dim totalAmount As Long
-            If Not Long.TryParse(fields(3), NumberStyles.AllowLeadingSign,
-                                 CultureInfo.InvariantCulture, totalAmount) Then
-                Throw New ReceiptValidationException($"{lineNumber} 行目の「合計金額」を円単位の整数で指定してください。")
+            If Not Long.TryParse(fields(3),
+                                 NumberStyles.AllowLeadingSign,
+                                 CultureInfo.InvariantCulture,
+                                 totalAmount) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「合計金額」を円単位の整数で指定してください。")
             End If
 
             If fields(4).Length > 0 AndAlso Not paymentMethods.Contains(fields(4)) Then
-                Throw New ReceiptValidationException($"{lineNumber} 行目の「支払方法」が選択肢にありません。")
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「支払方法」が選択肢にありません。")
             End If
 
             If fields(5).Length > 0 AndAlso Not categories.Contains(fields(5)) Then
@@ -165,7 +193,11 @@ Namespace VBSampleApp.Batch
         End Function
 
         Private Shared Sub EnsureUtf8Bom(path As String)
-            Using stream As New FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
+            Using stream As New FileStream(
+                    path,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.Read)
                 'ファイルサイズが3バイト未満の場合はBOM付きではないと判断する'
                 If stream.Length < 3 Then
                     Throw New ReceiptValidationException("CSVはUTF-8 BOM付きで保存してください。")

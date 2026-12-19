@@ -1,10 +1,11 @@
+Imports System.ComponentModel
 Imports System.IO
 Imports System.Text
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
 
 <TestClass>
-Public Class ReceiptCsvTests
+Partial Public Class ReceiptCsvTests
     Private Const CsvHeader As String = "レシートID,購入日,店舗名,合計金額,支払方法,費目"
     Private Const CsvDataRow As String = ",2024-12-01,東京商店,1200,現金,食費"
     Private Const TestGuid1 As String = "550e8400-e29b-41d4-a716-446655440000"
@@ -299,6 +300,196 @@ Public Class ReceiptCsvTests
 
     End Sub
 
+    <TestMethod>
+    <TestCategory("DataRow")>
+    Public Sub R01()
+
+        ' テストデータの準備
+        Me.CreateCsvFile()
+
+        ' 実行
+        Dim result As ReceiptFile =
+        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+
+        ' 検証
+        AssertDefaultRecord(result)
+
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    Public Sub R02()
+
+        ' テストデータの準備
+        Dim row1 As String = CsvDataRow.Replace("東京商店", "店舗A")
+        Dim row2 As String = CsvDataRow.Replace("東京商店", "店舗B")
+
+        Dim dataRows As String = row1 & vbCrLf & row2
+
+        Me.CreateCsvFile(dataRow:=dataRows)
+
+        ' 実行
+        Dim result As ReceiptFile =
+        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+
+        ' 検証
+        Assert.IsNotNull(result)
+        Assert.AreEqual(2, result.Records.Count)
+
+        AssertRecord(result.Records(0), "店舗A")
+        AssertRecord(result.Records(1), "店舗B")
+
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    <DataRow("", DisplayName:="R03")>
+    <DataRow(" ", DisplayName:="R04")>
+    Public Sub R03_R04(blankLine As String)
+        'テストデータの準備
+        Dim row1 As String = CsvDataRow.Replace("東京商店", "店舗A")
+        Dim row2 As String = CsvDataRow.Replace("東京商店", "店舗B")
+
+        Dim dataRows As String = row1 & vbCrLf & blankLine & vbCrLf & row2
+
+        Me.CreateCsvFile(dataRow:=dataRows)
+
+        ' 実行
+        Dim result As ReceiptFile =
+        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+
+        ' 検証
+        Assert.IsNotNull(result)
+        Assert.AreEqual(2, result.Records.Count)
+
+        AssertRecord(result.Records(0), "店舗A")
+        AssertRecord(result.Records(1), "店舗B")
+
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    <DataRow(",食費", "", DisplayName:="R05")>
+    <DataRow("食費", "食費,", DisplayName:="R06")>
+    Public Sub R05_R06(original As String, replace As String)
+        'テストデータの準備
+        Dim row As String = CsvDataRow.Replace(original, replace)
+
+        Me.CreateCsvFile(dataRow:=row)
+
+        '実行・検証
+        Dim ex As ReceiptValidationException =
+            Assert.ThrowsExactly(Of ReceiptValidationException)(
+             Sub()
+                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+             End Sub)
+
+        'エラーメッセージの検証
+        Assert.Contains("2 行目", ex.Message)
+        Assert.Contains("列数が6列ではありません", ex.Message)
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    Public Sub R07()
+        'テストデータの準備
+        Me.CreateCsvFile(dataRow:=",,,,,")
+
+        '実行・検証
+        Dim ex As ReceiptValidationException =
+            Assert.ThrowsExactly(Of ReceiptValidationException)(
+            Sub()
+                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            End Sub)
+
+        'エラーメッセージの検証
+        Assert.Contains("2 行目", ex.Message)
+        Assert.Contains("「購入日」が空欄です", ex.Message)
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    <DataRow("""東京,本店""", "東京,本店", DisplayName:="R08")>
+    <DataRow("""東京""""本店""", "東京""本店", DisplayName:="R09")>
+    Public Sub R08_R09(replace As String, expected As String)
+        'テストデータの準備
+        Dim row As String = CsvDataRow.Replace("東京商店", replace)
+
+        Me.CreateCsvFile(dataRow:=row)
+
+        '実行
+        Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+
+        '検証
+        Assert.IsNotNull(result)
+        Assert.AreEqual(1, result.Records.Count)
+        AssertRecord(result.Records(0), expected)
+
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    Public Sub R10()
+
+        ' テストデータの準備
+        Dim row As String =
+        CsvDataRow.Replace("東京商店", """東京" & vbCrLf & "本店""")
+
+        Me.CreateCsvFile(dataRow:=row)
+
+        ' 実行・検証
+        Dim ex As ReceiptValidationException =
+        Assert.ThrowsExactly(Of ReceiptValidationException)(
+            Sub()
+                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            End Sub)
+
+        StringAssert.Contains(ex.Message, "2 行目")
+        StringAssert.Contains(ex.Message, "店舗名")
+        StringAssert.Contains(ex.Message, "改行")
+
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    Public Sub R11()
+
+        ' テストデータの準備
+        Dim row As String =
+        CsvDataRow.Replace("東京商店", """東京商店")
+
+        Me.CreateCsvFile(dataRow:=row)
+
+        '実行・検証
+        Dim ex As ReceiptValidationException =
+            Assert.ThrowsExactly(Of ReceiptValidationException)(
+             Sub()
+                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+             End Sub)
+
+        'エラーメッセージの検証
+        Assert.Contains("2 行目", ex.Message)
+        Assert.Contains("CSV形式が正しくありません。", ex.Message)
+
+    End Sub
+
+    <TestMethod>
+    <TestCategory("DataRow")>
+    <DataRow(vbCrLf, False, DisplayName:="R12")>
+    <DataRow(vbCrLf, True, DisplayName:="R13_CRLF")>
+    <DataRow(vbLf, True, DisplayName:="R13_LF")>
+    Public Sub R12_R13(newLine As String, hasNewLine As Boolean)
+        ' テストデータの準備
+        Me.CreateCsvFile(newLine:=newLine, hasLastNewLine:=hasNewLine)
+
+        '実行
+        Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+
+        '検証
+        Me.AssertDefaultRecord(result)
+
+    End Sub
+
     <TestCleanup>
     Public Sub TestCleanup()
         ' 一時フォルダーのパスが設定されていない場合は処理を終了
@@ -317,68 +508,6 @@ Public Class ReceiptCsvTests
 
             Throw
         End Try
-    End Sub
-
-    ' テスト用CSVファイルを作成
-    Private Sub CreateCsvFile(
-        Optional header As String = CsvHeader,
-        Optional dataRow As String = CsvDataRow,
-        Optional encoding As Encoding = Nothing,
-        Optional newLine As String = vbCrLf,
-        Optional hasLastNewLine As Boolean = True)
-
-        ' 文字コードの初期設定
-        If encoding Is Nothing Then
-            encoding = New UTF8Encoding(True)
-        End If
-
-        ' CSVの内容を作成
-        Dim lines As New List(Of String)
-
-        If header IsNot Nothing Then
-            lines.Add(header)
-        End If
-
-        If dataRow IsNot Nothing Then
-            lines.Add(dataRow)
-        End If
-
-        Dim csvContent As String = String.Join(newLine, lines)
-
-        ' 最終行の改行を追加
-        If hasLastNewLine AndAlso lines.Count > 0 Then
-            csvContent &= newLine
-        End If
-
-        ' CSVファイルを出力
-        File.WriteAllText(_csvFilePath, csvContent, encoding)
-
-    End Sub
-
-    ' テスト用バイナリファイルを作成
-    Private Sub CreateBinaryFile(data As Byte())
-
-        ' 指定されたバイト配列をファイルに出力
-        File.WriteAllBytes(_csvFilePath, data)
-
-    End Sub
-
-
-    ' 基準レコードの検証
-    Private Sub AssertDefaultRecord(result As ReceiptFile)
-
-        Assert.IsNotNull(result)
-        Assert.AreEqual(1, result.Records.Count)
-
-        Dim record As ReceiptRecord = result.Records(0)
-
-        Assert.AreEqual(String.Empty, record.ReceiptId)
-        Assert.AreEqual(New DateTime(2024, 12, 1), record.PurchaseDate)
-        Assert.AreEqual("東京商店", record.StoreName)
-        Assert.AreEqual(1200L, record.TotalAmount)
-        Assert.AreEqual("現金", record.PaymentMethod)
-        Assert.AreEqual("食費", record.Category)
-
     End Sub
 
 End Class
