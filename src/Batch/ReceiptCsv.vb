@@ -2,11 +2,11 @@ Option Strict On
 
 Imports System.Globalization
 Imports System.IO
-Imports System.Linq
 Imports System.Text
 Imports Microsoft.VisualBasic.FileIO
 
 Namespace VBSampleApp.Batch
+
     Friend NotInheritable Class ReceiptRecord
         Public Property ReceiptId As String
         Public Property PurchaseDate As DateTime
@@ -22,6 +22,7 @@ Namespace VBSampleApp.Batch
         Public Sub New(records As IReadOnlyList(Of ReceiptRecord))
             Me.Records = records
         End Sub
+
     End Class
 
     Friend NotInheritable Class ReceiptValidationException
@@ -30,9 +31,11 @@ Namespace VBSampleApp.Batch
         Public Sub New(message As String)
             MyBase.New(message)
         End Sub
+
     End Class
 
     Friend NotInheritable Class ReceiptCsv
+
         Private Shared ReadOnly ExpectedHeaders As String() = {
             "レシートID", "購入日", "店舗名", "合計金額", "支払方法", "費目"
         }
@@ -119,10 +122,24 @@ Namespace VBSampleApp.Batch
             Dim receiptId = fields(0)
             If Not String.IsNullOrWhiteSpace(receiptId) Then
                 Dim parsedId As Guid
-                If Not Guid.TryParse(receiptId, parsedId) Then
-                    Throw New ReceiptValidationException($"{lineNumber} 行目の「レシートID」はGUID形式で指定してください。")
+
+                '文字数・形式チェック
+                If receiptId.Length <> 36 OrElse
+                    Not Guid.TryParseExact(receiptId, "D", parsedId) Then
+                    Throw New ReceiptValidationException(
+                        $"{lineNumber} 行目の「レシートID」はGUID形式で指定してください。")
                 End If
+
+                ' 全桁ゼロチェック
+                If parsedId = Guid.Empty Then
+                    Throw New ReceiptValidationException(
+                        $"{lineNumber} 行目の「レシートID」に全桁ゼロは指定できません。")
+                End If
+
+                'GUIDの正規化
                 receiptId = parsedId.ToString("D")
+
+                '重複チェック
                 If Not seenIds.Add(receiptId) Then
                     Throw New ReceiptValidationException($"{lineNumber} 行目のレシートIDがCSV内で重複しています。")
                 End If
@@ -219,5 +236,7 @@ Namespace VBSampleApp.Batch
             If value.IndexOfAny({","c, """"c, ChrW(13), ChrW(10)}) < 0 Then Return value
             Return """" & value.Replace("""", """""") & """"
         End Function
+
     End Class
+
 End Namespace
