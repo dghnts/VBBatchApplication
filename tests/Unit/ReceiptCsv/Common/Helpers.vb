@@ -1,6 +1,5 @@
-﻿Imports System.Text
-Imports System.IO
-Imports System.Runtime.InteropServices
+﻿Imports System.IO
+Imports System.Text
 
 Partial Public Class ReceiptCsvTests
 
@@ -50,29 +49,34 @@ Partial Public Class ReceiptCsvTests
 
     ' 基準レコードの検証
     Private Sub AssertDefaultRecord(
-                                   result As ReceiptFile,
-                                   Optional storeName As String = "東京商店",
-                                   Optional receiptId As String = "")
+        result As ReceiptFile,
+        Optional storeName As String = "東京商店",
+        Optional receiptId As String = "",
+        Optional purchaseDate As DateTime = #2024-12-01#)
 
         Assert.IsNotNull(result)
         Assert.AreEqual(1, result.Records.Count)
 
-        AssertRecord(result.Records(0), storeName, receiptId)
+        AssertRecord(result.Records(0), storeName, receiptId, purchaseDate)
 
     End Sub
 
     Private Sub AssertRecord(
-    record As ReceiptRecord,
-    Optional storeName As String = "東京商店",
-    Optional receiptId As String = "")
+        record As ReceiptRecord,
+        Optional storeName As String = "東京商店",
+        Optional receiptId As String = "",
+        Optional purchaseDate As DateTime = #2024-12-01#,
+        Optional totalAmount As Long = 1200L,
+        Optional paymentMethod As String = "現金",
+        Optional category As String = "食費")
 
         Assert.IsNotNull(record)
         Assert.AreEqual(receiptId, record.ReceiptId)
-        Assert.AreEqual(New DateTime(2024, 12, 1), record.PurchaseDate)
+        Assert.AreEqual(purchaseDate, record.PurchaseDate)
         Assert.AreEqual(storeName, record.StoreName)
-        Assert.AreEqual(1200L, record.TotalAmount)
-        Assert.AreEqual("現金", record.PaymentMethod)
-        Assert.AreEqual("食費", record.Category)
+        Assert.AreEqual(totalAmount, record.TotalAmount)
+        Assert.AreEqual(paymentMethod, record.PaymentMethod)
+        Assert.AreEqual(category, record.Category)
 
     End Sub
 

@@ -163,6 +163,12 @@ Namespace VBSampleApp.Batch
                     $"{lineNumber} 行目の「購入日」を yyyy-MM-dd 形式で指定してください。")
             End If
 
+            '購入日の未来日チェック
+            If purchaseDate > DateTime.Today Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「購入日」に未来日は指定できません。")
+            End If
+
             If String.IsNullOrWhiteSpace(fields(2)) Then
                 Throw New ReceiptValidationException($"{lineNumber} 行目の「店舗名」が空欄です。")
             End If

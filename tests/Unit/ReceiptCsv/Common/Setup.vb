@@ -3,6 +3,7 @@
 <TestClass>
 Partial Public Class ReceiptCsvTests
     Private Const CsvHeader As String = "レシートID,購入日,店舗名,合計金額,支払方法,費目"
+    Private Const PurchaseDate As String = "2024-12-01"
     Private Const CsvDataRow As String = ",2024-12-01,東京商店,1200,現金,食費"
     Private Const TestGuid1 As String = "550e8400-e29b-41d4-a716-446655440000"
     Private Const TestGuid2 As String = "550e8400-e29b-41d4-a716-446655440001"
