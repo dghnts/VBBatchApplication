@@ -19,7 +19,7 @@ Public Class StoreNameTests
     <TestMethod>
     Sub S02()
         'テストデータの準備
-        Dim data = CsvDataRow.Replace("東京商店", "ABC-123&Co.")
+        Dim data = CsvDataRow.Replace(DefaultStoreName, "ABC-123&Co.")
         Me.CreateCsvFile(dataRow:=data)
 
         '実行
@@ -37,7 +37,7 @@ Public Class StoreNameTests
     <DataRow(vbTab, DisplayName:="S03_tab")>
     Sub S03(replace As String)
         'テストデータの準備
-        Dim data = CsvDataRow.Replace("東京商店", replace)
+        Dim data = CsvDataRow.Replace(DefaultStoreName, replace)
         Me.CreateCsvFile(dataRow:=data)
 
         '実行・検証
@@ -62,7 +62,7 @@ Public Class StoreNameTests
     <DataRow("　東京　", DisplayName:="S04_both_zenkaku")>
     Sub S04(replace As String)
         'テストデータの準備
-        Dim data = CsvDataRow.Replace("東京商店", replace)
+        Dim data = CsvDataRow.Replace(DefaultStoreName, replace)
         Me.CreateCsvFile(dataRow:=data)
 
         '実行・検証
@@ -81,7 +81,7 @@ Public Class StoreNameTests
     <TestMethod>
     Sub S05()
         'テストデータの準備
-        Dim data = CsvDataRow.Replace("東京商店", "店")
+        Dim data = CsvDataRow.Replace(DefaultStoreName, "店")
         Me.CreateCsvFile(dataRow:=data)
 
         '実行
@@ -97,7 +97,7 @@ Public Class StoreNameTests
 
         ' テストデータの準備
         Dim longStoreName As String = New String("店"c, 101)
-        Dim data = CsvDataRow.Replace("東京商店", longStoreName)
+        Dim data = CsvDataRow.Replace(DefaultStoreName, longStoreName)
 
         Me.CreateCsvFile(dataRow:=data)
 
@@ -120,7 +120,7 @@ Public Class StoreNameTests
     Sub S07_S08(repeat As Integer)
         'テストデータの準備
         Dim longStoreName As String = New String("店"c, repeat)
-        Dim data = CsvDataRow.Replace("東京商店", longStoreName)
+        Dim data = CsvDataRow.Replace(DefaultStoreName, longStoreName)
         Me.CreateCsvFile(dataRow:=data)
 
         '実行
@@ -136,7 +136,7 @@ Public Class StoreNameTests
     <DataRow("東京　本店", DisplayName:="S09_zenkakuspace")>
     Sub S09(replace As String)
         'テストデータの準備
-        Dim data = CsvDataRow.Replace("東京商店", replace)
+        Dim data = CsvDataRow.Replace(DefaultStoreName, replace)
         Me.CreateCsvFile(dataRow:=data)
 
         '実行
@@ -153,7 +153,7 @@ Public Class StoreNameTests
     <DataRow(vbLf, DisplayName:="S10_LF")>
     Public Sub S10(newLine As String)
         ' 引用符で囲み、改行を店舗名の一部として読み込ませる
-        Dim data = CsvDataRow.Replace("東京商店", """東京" & newLine & "本店""")
+        Dim data = CsvDataRow.Replace(DefaultStoreName, """東京" & newLine & "本店""")
         Me.CreateCsvFile(dataRow:=data)
 
         Dim ex As ReceiptValidationException =

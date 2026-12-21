@@ -77,7 +77,7 @@ Public Class FileTests
         Dim index As Integer =
         Encoding.UTF8.GetPreamble().Length +
         Encoding.UTF8.GetByteCount(
-            CsvHeader & vbCrLf & ",2024-12-01,")
+            CsvHeader & vbCrLf & "," & DefaultPurchaseDateText & ",")
 
         ' 不正なUTF-8バイトに置換
         data(index) = &HFF

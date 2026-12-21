@@ -23,8 +23,8 @@ Public Class DataRowTests
     Public Sub R02()
 
         ' テストデータの準備
-        Dim row1 As String = CsvDataRow.Replace("東京商店", "店舗A")
-        Dim row2 As String = CsvDataRow.Replace("東京商店", "店舗B")
+        Dim row1 As String = CsvDataRow.Replace(DefaultStoreName, "店舗A")
+        Dim row2 As String = CsvDataRow.Replace(DefaultStoreName, "店舗B")
 
         Dim dataRows As String = row1 & vbCrLf & row2
 
@@ -48,8 +48,8 @@ Public Class DataRowTests
     <DataRow(" ", DisplayName:="R04")>
     Public Sub R03_R04(blankLine As String)
         'テストデータの準備
-        Dim row1 As String = CsvDataRow.Replace("東京商店", "店舗A")
-        Dim row2 As String = CsvDataRow.Replace("東京商店", "店舗B")
+        Dim row1 As String = CsvDataRow.Replace(DefaultStoreName, "店舗A")
+        Dim row2 As String = CsvDataRow.Replace(DefaultStoreName, "店舗B")
 
         Dim dataRows As String = row1 & vbCrLf & blankLine & vbCrLf & row2
 
@@ -111,7 +111,7 @@ Public Class DataRowTests
     <DataRow("""東京""""本店""", "東京""本店", DisplayName:="R09")>
     Public Sub R08_R09(replace As String, expected As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace("東京商店", replace)
+        Dim row As String = CsvDataRow.Replace(DefaultStoreName, replace)
 
         Me.CreateCsvFile(dataRow:=row)
 
@@ -130,7 +130,7 @@ Public Class DataRowTests
 
         ' テストデータの準備
         Dim row As String =
-        CsvDataRow.Replace("東京商店", """東京商店")
+        CsvDataRow.Replace(DefaultStoreName, """" & DefaultStoreName)
 
         Me.CreateCsvFile(dataRow:=row)
 

@@ -1,4 +1,5 @@
 ﻿Imports System.IO
+Imports System.Globalization
 Imports System.Text
 
 Partial Public MustInherit Class ReceiptCsvTestBase
@@ -50,9 +51,9 @@ Partial Public MustInherit Class ReceiptCsvTestBase
     ' 基準レコードの検証
     Private Protected Sub AssertDefaultRecord(
         result As ReceiptFile,
-        Optional storeName As String = "東京商店",
+        Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
-        Optional purchaseDate As DateTime = #2024-12-01#)
+        Optional purchaseDate As Nullable(Of DateTime) = Nothing)
 
         Assert.IsNotNull(result)
         Assert.AreEqual(1, result.Records.Count)
@@ -63,16 +64,23 @@ Partial Public MustInherit Class ReceiptCsvTestBase
 
     Private Protected Sub AssertRecord(
         record As ReceiptRecord,
-        Optional storeName As String = "東京商店",
+        Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
-        Optional purchaseDate As DateTime = #2024-12-01#,
+        Optional purchaseDate As Nullable(Of DateTime) = Nothing,
         Optional totalAmount As Long = 1200L,
         Optional paymentMethod As String = "現金",
         Optional category As String = "食費")
 
         Assert.IsNotNull(record)
         Assert.AreEqual(receiptId, record.ReceiptId)
-        Assert.AreEqual(purchaseDate, record.PurchaseDate)
+        Dim expectedPurchaseDate As DateTime =
+            If(purchaseDate.HasValue,
+               purchaseDate.Value,
+               DateTime.ParseExact(
+                   DefaultPurchaseDateText,
+                   "yyyy-MM-dd",
+                   CultureInfo.InvariantCulture))
+        Assert.AreEqual(expectedPurchaseDate, record.PurchaseDate)
         Assert.AreEqual(storeName, record.StoreName)
         Assert.AreEqual(totalAmount, record.TotalAmount)
         Assert.AreEqual(paymentMethod, record.PaymentMethod)
