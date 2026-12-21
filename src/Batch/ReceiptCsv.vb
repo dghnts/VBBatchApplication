@@ -173,6 +173,18 @@ Namespace VBSampleApp.Batch
                 Throw New ReceiptValidationException($"{lineNumber} 行目の「店舗名」が空欄です。")
             End If
 
+            ' 店舗名の前後空白チェック
+            If fields(2) <> fields(2).Trim(" "c, "　"c) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「店舗名」の前後に空白を含めることはできません。")
+            End If
+
+            ' 店舗名の桁数チェック
+            If fields(2).Length > 100 Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「店舗名」が100文字を超えています。")
+            End If
+
             ' 店舗名の改行チェック
             If fields(2).Contains(vbCr) OrElse
                fields(2).Contains(vbLf) Then

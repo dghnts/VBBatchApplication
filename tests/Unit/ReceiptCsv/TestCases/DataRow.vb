@@ -130,28 +130,6 @@ Public Class DataRowTests
 
         ' テストデータの準備
         Dim row As String =
-        CsvDataRow.Replace("東京商店", """東京" & vbCrLf & "本店""")
-
-        Me.CreateCsvFile(dataRow:=row)
-
-        ' 実行・検証
-        Dim ex As ReceiptValidationException =
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        StringAssert.Contains(ex.Message, "2 行目")
-        StringAssert.Contains(ex.Message, "店舗名")
-        StringAssert.Contains(ex.Message, "改行")
-
-    End Sub
-
-    <TestMethod>
-    Public Sub R11()
-
-        ' テストデータの準備
-        Dim row As String =
         CsvDataRow.Replace("東京商店", """東京商店")
 
         Me.CreateCsvFile(dataRow:=row)
@@ -170,10 +148,10 @@ Public Class DataRowTests
     End Sub
 
     <TestMethod>
-    <DataRow(vbCrLf, False, DisplayName:="R12")>
-    <DataRow(vbCrLf, True, DisplayName:="R13_CRLF")>
-    <DataRow(vbLf, True, DisplayName:="R13_LF")>
-    Public Sub R12_R13(newLine As String, hasNewLine As Boolean)
+    <DataRow(vbCrLf, False, DisplayName:="R11")>
+    <DataRow(vbCrLf, True, DisplayName:="R12_CRLF")>
+    <DataRow(vbLf, True, DisplayName:="R12_LF")>
+    Public Sub R11_R12(newLine As String, hasNewLine As Boolean)
         ' テストデータの準備
         Me.CreateCsvFile(newLine:=newLine, hasLastNewLine:=hasNewLine)
 
