@@ -1,7 +1,10 @@
-﻿Partial Public Class ReceiptCsvTests
+﻿<TestClass>
+<TestCategory("ReceiptId")>
+Public Class ReceiptIdTests
+    Inherits ReceiptCsvTestBase
+
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     <DataRow("", DisplayName:="I01")>
     <DataRow(TestGuid1, DisplayName:="I02")>
     Public Sub I01_I02(receiptId_data As String)
@@ -18,7 +21,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I03()
         ' テストデータの準備
         Dim upperCase As String = TestGuid1.ToUpper()
@@ -35,7 +37,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     <DataRow("-", "", DisplayName:="I04")>
     <DataRow(TestGuid1, "abc", DisplayName:="I06")>
     Public Sub I04_I06(original As String, replace As String)
@@ -59,7 +60,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I05()
         ' テストデータの準備
         Dim row As String = " " & CsvDataRow
@@ -74,7 +74,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I07()
         ' テストデータの準備
         Dim guid As String = TestGuid1 & CsvDataRow
@@ -93,7 +92,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I08()
         ' テストデータの準備
         Dim row1 As String = TestGuid1 & CsvDataRow
@@ -114,7 +112,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I09()
         ' テストデータの準備
         Dim row1 As String = TestGuid1 & CsvDataRow
@@ -135,7 +132,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I10()
         'テストデータの準備
         Dim dataRows As String = CsvDataRow & vbCrLf & CsvDataRow
@@ -156,7 +152,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I11()
         'テストデータの準備
         Dim row1 As String = TestGuid1 & CsvDataRow
@@ -180,7 +175,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     Public Sub I12()
         'テストデータの準備
         Dim row1 As String = Guid.Empty.ToString("D") & CsvDataRow
@@ -202,7 +196,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("ReceiptId")>
     <DataRow("{", "}", DisplayName:="I13_波括弧")>
     <DataRow("(", ")", DisplayName:="I13_丸括弧")>
     <DataRow(" ", "", DisplayName:="I14_先頭空白")>

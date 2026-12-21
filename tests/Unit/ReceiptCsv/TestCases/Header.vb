@@ -1,7 +1,10 @@
-﻿Partial Public Class ReceiptCsvTests
+﻿<TestClass>
+<TestCategory("Header")>
+Public Class HeaderTests
+    Inherits ReceiptCsvTestBase
+
 
     <TestMethod>
-    <TestCategory("Header")>
     Sub H01()
         'テストデータの準備
         Me.CreateCsvFile()
@@ -15,7 +18,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("Header")>
     Public Sub H02()
 
         ' テストデータの準備
@@ -35,7 +37,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("Header")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法", DisplayName:="H03")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法,費目,備考", DisplayName:="H04")>
     Sub H03_H04(test_header As String)
@@ -51,7 +52,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("Header")>
     <DataRow("レシートIE,購入日,店舗名,合計金額,支払方法,費目",
          1, "レシートID", DisplayName:="H05_レシートID")>
     <DataRow("レシートID,購入,店舗名,合計金額,支払方法,費目",
@@ -91,7 +91,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("Header")>
     Public Sub H08()
 
         ' テストデータの準備
@@ -110,7 +109,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("Header")>
     Public Sub H09()
 
         ' テストデータの準備
@@ -128,7 +126,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("Header")>
     Public Sub H10()
 
         ' テストデータの準備

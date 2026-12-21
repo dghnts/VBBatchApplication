@@ -1,9 +1,12 @@
 Imports System.Globalization
 
-Partial Public Class ReceiptCsvTests
+<TestClass>
+<TestCategory("PurchaseDate")>
+Public Class PurchaseDateTests
+    Inherits ReceiptCsvTestBase
+
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     Sub D01()
         'テストデータの準備
         Me.CreateCsvFile()
@@ -17,7 +20,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     Sub D02()
         'テストデータの準備
         Dim row As String = CsvDataRow.Replace(PurchaseDate, "2024-02-29")
@@ -32,7 +34,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     <DataRow("2025-02-29", DisplayName:="D03")>
     <DataRow("2024-04-31", DisplayName:="D04")>
     <DataRow("2024-13-01", DisplayName:="D05")>
@@ -58,7 +59,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     <DataRow("", DisplayName:="D10_empty")>
     <DataRow(" ", DisplayName:="D10_space")>
     <DataRow("　", DisplayName:="D10_zenkakuspace")>
@@ -83,7 +83,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     <DataRow(" " & PurchaseDate, DisplayName:="D11_before")>
     <DataRow(PurchaseDate & " ", DisplayName:="D11_after")>
     Public Sub D11(replace As String)
@@ -106,7 +105,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     Public Sub D12()
         'テストデータの準備
         Dim dataRows As String = CsvDataRow.Replace(PurchaseDate, "0001-01-01")
@@ -121,7 +119,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     Public Sub D13()
         'テストデータの準備
         Dim dataRows As String = CsvDataRow.Replace(PurchaseDate, "9999-12-31")
@@ -142,7 +139,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     Public Sub D14()
         'テストデータの準備
         Dim dataRows As String = CsvDataRow.Replace(PurchaseDate, "0000-01-01")
@@ -163,7 +159,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     Public Sub D15()
         'テストデータの準備
         Dim replaceDate As String =
@@ -189,7 +184,6 @@ Partial Public Class ReceiptCsvTests
 
 
     <TestMethod>
-    <TestCategory("PurchaseDate")>
     <DataRow(-1, DisplayName:="D16")>
     <DataRow(0, DisplayName:="D17")>
     Public Sub D16_17(dateOffset As Integer)

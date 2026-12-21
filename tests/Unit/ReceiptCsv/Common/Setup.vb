@@ -1,12 +1,11 @@
 ﻿Imports System.IO
 
-<TestClass>
-Partial Public Class ReceiptCsvTests
-    Private Const CsvHeader As String = "レシートID,購入日,店舗名,合計金額,支払方法,費目"
-    Private Const PurchaseDate As String = "2024-12-01"
-    Private Const CsvDataRow As String = ",2024-12-01,東京商店,1200,現金,食費"
-    Private Const TestGuid1 As String = "550e8400-e29b-41d4-a716-446655440000"
-    Private Const TestGuid2 As String = "550e8400-e29b-41d4-a716-446655440001"
+Partial Public MustInherit Class ReceiptCsvTestBase
+    Protected Const CsvHeader As String = "レシートID,購入日,店舗名,合計金額,支払方法,費目"
+    Protected Const PurchaseDate As String = "2024-12-01"
+    Protected Const CsvDataRow As String = ",2024-12-01,東京商店,1200,現金,食費"
+    Protected Const TestGuid1 As String = "550e8400-e29b-41d4-a716-446655440000"
+    Protected Const TestGuid2 As String = "550e8400-e29b-41d4-a716-446655440001"
     Private Const TempDirectoryPrefix As String = "ReceiptCsvTests_"
     Private Const CsvFileName As String = "test.csv"
 
@@ -14,13 +13,13 @@ Partial Public Class ReceiptCsvTests
     Private _tempDirectoryPath As String
 
     ' テスト用CSVファイルのパス
-    Private _csvFilePath As String
+    Protected _csvFilePath As String
 
     ' 支払方法の選択肢一覧
-    Private _paymentMethods As ISet(Of String)
+    Protected _paymentMethods As ISet(Of String)
 
     ' 費目の選択肢一覧
-    Private _categories As ISet(Of String)
+    Protected _categories As ISet(Of String)
 
     ' テスト実行情報
     Public Property TestContext As TestContext

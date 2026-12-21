@@ -1,10 +1,10 @@
 ﻿Imports System.IO
 Imports System.Text
 
-Partial Public Class ReceiptCsvTests
+Partial Public MustInherit Class ReceiptCsvTestBase
 
     ' テスト用CSVファイルを作成
-    Private Sub CreateCsvFile(
+    Protected Sub CreateCsvFile(
         Optional header As String = CsvHeader,
         Optional dataRow As String = CsvDataRow,
         Optional encoding As Encoding = Nothing,
@@ -40,7 +40,7 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     ' テスト用バイナリファイルを作成
-    Private Sub CreateBinaryFile(data As Byte())
+    Protected Sub CreateBinaryFile(data As Byte())
 
         ' 指定されたバイト配列をファイルに出力
         File.WriteAllBytes(_csvFilePath, data)
@@ -48,7 +48,7 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     ' 基準レコードの検証
-    Private Sub AssertDefaultRecord(
+    Private Protected Sub AssertDefaultRecord(
         result As ReceiptFile,
         Optional storeName As String = "東京商店",
         Optional receiptId As String = "",
@@ -61,7 +61,7 @@ Partial Public Class ReceiptCsvTests
 
     End Sub
 
-    Private Sub AssertRecord(
+    Private Protected Sub AssertRecord(
         record As ReceiptRecord,
         Optional storeName As String = "東京商店",
         Optional receiptId As String = "",

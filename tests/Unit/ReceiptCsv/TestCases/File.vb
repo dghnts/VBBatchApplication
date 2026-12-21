@@ -1,10 +1,13 @@
 ﻿Imports System.IO
 Imports System.Text
 
-Partial Public Class ReceiptCsvTests
+<TestClass>
+<TestCategory("File")>
+Public Class FileTests
+    Inherits ReceiptCsvTestBase
+
 
     <TestMethod>
-    <TestCategory("File")>
     Sub F01()
         'テストデータの準備
         Me.CreateCsvFile()
@@ -18,7 +21,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("File")>
     Sub F02()
         'テストデータの準備
         Me.CreateCsvFile(encoding:=New UTF8Encoding(False))
@@ -31,7 +33,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("File")>
     <DataRow(932, DisplayName:="F03_ShiftJIS")>
     <DataRow(1200, DisplayName:="F04_UTF16LE")>
     Sub F03_F04(encoding_number As Integer)
@@ -45,7 +46,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("File")>
     <DataRow(New Byte() {}, "UTF-8 BOM", DisplayName:="F05_0byte")>
     <DataRow(New Byte() {&HEF}, "UTF-8 BOM", DisplayName:="F06_1byte")>
     <DataRow(New Byte() {&HEF, &HBB}, "UTF-8 BOM", DisplayName:="F06_2byte")>
@@ -66,7 +66,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("File")>
     Sub F08()
         'テストデータの準備
         Me.CreateCsvFile()
@@ -94,7 +93,6 @@ Partial Public Class ReceiptCsvTests
     End Sub
 
     <TestMethod>
-    <TestCategory("File")>
     Sub F09()
         'テストデータの準備
         'CSVファイルは作成しない

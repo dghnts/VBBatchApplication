@@ -1,7 +1,10 @@
-﻿Partial Public Class ReceiptCsvTests
+﻿<TestClass>
+<TestCategory("DataRow")>
+Public Class DataRowTests
+    Inherits ReceiptCsvTestBase
+
 
     <TestMethod>
-    <TestCategory("DataRow")>
     Public Sub R01()
 
         ' テストデータの準備
@@ -17,7 +20,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     Public Sub R02()
 
         ' テストデータの準備
@@ -42,7 +44,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     <DataRow("", DisplayName:="R03")>
     <DataRow(" ", DisplayName:="R04")>
     Public Sub R03_R04(blankLine As String)
@@ -68,7 +69,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     <DataRow(",食費", "", DisplayName:="R05")>
     <DataRow("食費", "食費,", DisplayName:="R06")>
     Public Sub R05_R06(original As String, replace As String)
@@ -90,7 +90,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     Public Sub R07()
         'テストデータの準備
         Me.CreateCsvFile(dataRow:=",,,,,")
@@ -108,7 +107,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     <DataRow("""東京,本店""", "東京,本店", DisplayName:="R08")>
     <DataRow("""東京""""本店""", "東京""本店", DisplayName:="R09")>
     Public Sub R08_R09(replace As String, expected As String)
@@ -128,7 +126,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     Public Sub R10()
 
         ' テストデータの準備
@@ -151,7 +148,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     Public Sub R11()
 
         ' テストデータの準備
@@ -174,7 +170,6 @@
     End Sub
 
     <TestMethod>
-    <TestCategory("DataRow")>
     <DataRow(vbCrLf, False, DisplayName:="R12")>
     <DataRow(vbCrLf, True, DisplayName:="R13_CRLF")>
     <DataRow(vbLf, True, DisplayName:="R13_LF")>
