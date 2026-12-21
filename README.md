@@ -6,7 +6,7 @@ VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソ�
 
 - `src/App` は画面アプリ、`src/Batch` はレシート取込バッチです。
 - `tests/Unit` は単体テスト、`tests/Integration` は結合テストの配置先です。
-- `docs` に作業計画書と[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
+- `docs` に[入力検証のコーディング規約](docs/INPUT_VALIDATION.md)、[作業計画書](docs/BATCH_EUC_WORK_PLAN.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
 
 ## 必要な環境
 
