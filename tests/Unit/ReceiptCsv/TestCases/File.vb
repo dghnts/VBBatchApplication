@@ -17,8 +17,8 @@ Public Class FileTests
     End Sub
 
     <TestMethod>
-    <DataRow(932, DisplayName:="F03_ShiftJIS")>
-    <DataRow(1200, DisplayName:="F04_UTF16LE")>
+    <DataRow(932, DisplayName:="F03")>
+    <DataRow(1200, DisplayName:="F04")>
     Sub F03_F04(encoding_number As Integer)
         'テストデータの準備
         Me.CreateCsvFile(encoding:=Encoding.GetEncoding(encoding_number))
@@ -29,10 +29,10 @@ Public Class FileTests
     End Sub
 
     <TestMethod>
-    <DataRow(New Byte() {}, "UTF-8 BOM", DisplayName:="F05_0byte")>
-    <DataRow(New Byte() {&HEF}, "UTF-8 BOM", DisplayName:="F06_1byte")>
-    <DataRow(New Byte() {&HEF, &HBB}, "UTF-8 BOM", DisplayName:="F06_2byte")>
-    <DataRow(New Byte() {&HEF, &HBB, &HBF}, "CSVヘッダー", DisplayName:="F07_BOMOnly")>
+    <DataRow(New Byte() {}, "UTF-8 BOM", DisplayName:="F05")>
+    <DataRow(New Byte() {&HEF}, "UTF-8 BOM", DisplayName:="F06-1_1バイト")>
+    <DataRow(New Byte() {&HEF, &HBB}, "UTF-8 BOM", DisplayName:="F06-2_2バイト")>
+    <DataRow(New Byte() {&HEF, &HBB, &HBF}, "CSVヘッダー", DisplayName:="F07")>
     Sub F05_F07(data As Byte(), expectedMessage As String)
         'テストデータの準備
         Me.CreateBinaryFile(data)

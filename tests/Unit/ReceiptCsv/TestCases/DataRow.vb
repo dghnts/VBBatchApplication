@@ -108,8 +108,8 @@ Public Class DataRowTests
 
     <TestMethod>
     <DataRow(vbCrLf, False, DisplayName:="R11")>
-    <DataRow(vbCrLf, True, DisplayName:="R12_CRLF")>
-    <DataRow(vbLf, True, DisplayName:="R12_LF")>
+    <DataRow(vbCrLf, True, DisplayName:="R12-1_CRLF")>
+    <DataRow(vbLf, True, DisplayName:="R12-2_LF")>
     Public Sub R11_R12(newLine As String, hasNewLine As Boolean)
         ' テストデータの準備
         Me.CreateCsvFile(newLine:=newLine, hasLastNewLine:=hasNewLine)

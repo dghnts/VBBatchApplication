@@ -39,10 +39,10 @@ Public Class PurchaseDateTests
     End Sub
 
     <TestMethod>
-    <DataRow("", DisplayName:="D10_empty")>
-    <DataRow(" ", DisplayName:="D10_space")>
-    <DataRow("　", DisplayName:="D10_zenkakuspace")>
-    <DataRow(vbTab, DisplayName:="D10_tab")>
+    <DataRow("", DisplayName:="D10-1_空欄")>
+    <DataRow(" ", DisplayName:="D10-2_半角空白")>
+    <DataRow("　", DisplayName:="D10-3_全角空白")>
+    <DataRow(vbTab, DisplayName:="D10-4_タブ")>
     Public Sub D10(replace As String)
         'テストデータの準備
         Dim dataRows As String = CreateCsvDataRow(purchaseDate:=replace)
@@ -55,8 +55,8 @@ Public Class PurchaseDateTests
     End Sub
 
     <TestMethod>
-    <DataRow(" " & DefaultPurchaseDateText, DisplayName:="D11_before")>
-    <DataRow(DefaultPurchaseDateText & " ", DisplayName:="D11_after")>
+    <DataRow(" " & DefaultPurchaseDateText, DisplayName:="D11-1_先頭空白")>
+    <DataRow(DefaultPurchaseDateText & " ", DisplayName:="D11-2_末尾空白")>
     Public Sub D11(replace As String)
         'テストデータの準備
         Dim dataRows As String = CreateCsvDataRow(purchaseDate:=replace)
@@ -127,7 +127,7 @@ Public Class PurchaseDateTests
     <TestMethod>
     <DataRow(-1, DisplayName:="D16")>
     <DataRow(0, DisplayName:="D17")>
-    Public Sub D16_17(dateOffset As Integer)
+    Public Sub D16_D17(dateOffset As Integer)
         'テストデータの準備
         Dim expectedDate As DateTime = DateTime.Today.AddDays(dateOffset)
         Dim replaceDate As String = expectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)

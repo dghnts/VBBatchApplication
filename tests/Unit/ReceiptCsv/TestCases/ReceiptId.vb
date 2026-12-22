@@ -36,8 +36,8 @@ Public Class ReceiptIdTests
 
     <TestMethod>
     <DataRow("-", "", DisplayName:="I04")>
-    <DataRow(TestGuid1, "abc", DisplayName:="I06")>
-    Public Sub I04_I06(original As String, replace As String)
+    <DataRow(TestGuid1, "abc", DisplayName:="I05")>
+    Public Sub I04_I05(original As String, replace As String)
         'テストデータの準備
         Dim guid As String = TestGuid1.Replace(original, replace)
         Dim row As String = CreateCsvDataRow(receiptId:=guid)
@@ -50,7 +50,7 @@ Public Class ReceiptIdTests
     End Sub
 
     <TestMethod>
-    Public Sub I05()
+    Public Sub I06()
         ' テストデータの準備
         Dim row As String = CreateCsvDataRow(receiptId:=" ")
         Me.CreateCsvFile(dataRow:=row)
@@ -156,10 +156,10 @@ Public Class ReceiptIdTests
     End Sub
 
     <TestMethod>
-    <DataRow("{", "}", DisplayName:="I13_波括弧")>
-    <DataRow("(", ")", DisplayName:="I13_丸括弧")>
-    <DataRow(" ", "", DisplayName:="I14_先頭空白")>
-    <DataRow("", " ", DisplayName:="I14_末尾空白")>
+    <DataRow("{", "}", DisplayName:="I13-1_波括弧")>
+    <DataRow("(", ")", DisplayName:="I13-2_丸括弧")>
+    <DataRow(" ", "", DisplayName:="I14-1_先頭空白")>
+    <DataRow("", " ", DisplayName:="I14-2_末尾空白")>
     Public Sub I13_I14(prefix As String, suffix As String)
         'テストデータの準備
         Dim row As String = CreateCsvDataRow(receiptId:=prefix & TestGuid1 & suffix)

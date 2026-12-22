@@ -4,8 +4,8 @@ Public Class OptionsTests
     Inherits ReceiptCsvTestBase
 
     <TestMethod>
-    <DataRow("", DefaultCategory, DisplayName:="O02_paymentMethod")>
-    <DataRow(DefaultPaymentMethod, "", DisplayName:="O02_category")>
+    <DataRow("", DefaultCategory, DisplayName:="O02-1_支払方法")>
+    <DataRow(DefaultPaymentMethod, "", DisplayName:="O02-2_費目")>
     Sub O02(paymentMethod As String, category As String)
         'テストデータの準備
         Dim row As String = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
@@ -19,11 +19,11 @@ Public Class OptionsTests
     End Sub
 
     <TestMethod>
-    <DataRow("Quoカード", DefaultCategory, "支払方法", DisplayName:="O03_paymentMethod")>
-    <DataRow(DefaultPaymentMethod, "アクセサリー", "費目", DisplayName:="O03_category")>
-    <DataRow("card", DefaultCategory, "支払方法", DisplayName:="O06_paymentMethod")>
-    <DataRow(DefaultPaymentMethod, "food", "費目", DisplayName:="O06_category")>
-    Sub O03_O06(paymentMethod As String, category As String, name As String)
+    <DataRow("Quoカード", DefaultCategory, "支払方法", DisplayName:="O03-1_支払方法")>
+    <DataRow(DefaultPaymentMethod, "アクセサリー", "費目", DisplayName:="O03-2_費目")>
+    <DataRow("card", DefaultCategory, "支払方法", DisplayName:="O04-1_支払方法")>
+    <DataRow(DefaultPaymentMethod, "food", "費目", DisplayName:="O04-2_費目")>
+    Sub O03_O04(paymentMethod As String, category As String, name As String)
         'テストデータの準備
         Dim row As String = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
         Me.CreateCsvFile(dataRow:=row)
@@ -34,13 +34,13 @@ Public Class OptionsTests
     End Sub
 
     <TestMethod>
-    <DataRow(" ", DefaultCategory, "支払方法", DisplayName:="O04_paymentMethod")>
-    <DataRow(DefaultPaymentMethod, " ", "費目", DisplayName:="O04_category")>
-    <DataRow(" 現金", DefaultCategory, "支払方法", DisplayName:="O05_paymentMethod_before")>
-    <DataRow(DefaultPaymentMethod, " 食費", "費目", DisplayName:="O05_category_before")>
-    <DataRow("現金 ", DefaultCategory, "支払方法", DisplayName:="O05_paymentMethod_after")>
-    <DataRow(DefaultPaymentMethod, "食費 ", "費目", DisplayName:="O05_category_after")>
-    Sub O04_O05(paymentMethod As String, category As String, name As String)
+    <DataRow(" ", DefaultCategory, "支払方法", DisplayName:="O05-1_支払方法")>
+    <DataRow(DefaultPaymentMethod, " ", "費目", DisplayName:="O05-2_費目")>
+    <DataRow(" 現金", DefaultCategory, "支払方法", DisplayName:="O06-1_支払方法先頭空白")>
+    <DataRow("現金 ", DefaultCategory, "支払方法", DisplayName:="O06-2_支払方法末尾空白")>
+    <DataRow(DefaultPaymentMethod, " 食費", "費目", DisplayName:="O06-3_費目先頭空白")>
+    <DataRow(DefaultPaymentMethod, "食費 ", "費目", DisplayName:="O06-4_費目末尾空白")>
+    Sub O05_O06(paymentMethod As String, category As String, name As String)
         'テストデータの準備
         Dim row As String = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
         Me.CreateCsvFile(dataRow:=row)
@@ -51,8 +51,8 @@ Public Class OptionsTests
     End Sub
 
     <TestMethod>
-    <DataRow("支払方法", DisplayName:="O07_paymentMethod")>
-    <DataRow("費目", DisplayName:="O07_category")>
+    <DataRow("支払方法", DisplayName:="O07-1_支払方法")>
+    <DataRow("費目", DisplayName:="O07-2_費目")>
     Sub O07(name As String)
         'テストデータの準備
         Dim target As ISet(Of String) =
@@ -67,8 +67,8 @@ Public Class OptionsTests
     End Sub
 
     <TestMethod>
-    <DataRow("支払方法", "", DefaultCategory, DisplayName:="O08_paymentMethod")>
-    <DataRow("費目", DefaultPaymentMethod, "", DisplayName:="O08_category")>
+    <DataRow("支払方法", "", DefaultCategory, DisplayName:="O08-1_支払方法")>
+    <DataRow("費目", DefaultPaymentMethod, "", DisplayName:="O08-2_費目")>
     Sub O08(name As String, paymentMethod As String, category As String)
         'テストデータの準備
         Dim target As ISet(Of String)

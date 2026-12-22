@@ -18,10 +18,10 @@ Public Class StoreNameTests
     End Sub
 
     <TestMethod>
-    <DataRow("", DisplayName:="S03_empty")>
-    <DataRow(" ", DisplayName:="S03_space")>
-    <DataRow("　", DisplayName:="S03_zenkakuspace")>
-    <DataRow(vbTab, DisplayName:="S03_tab")>
+    <DataRow("", DisplayName:="S03-1_空欄")>
+    <DataRow(" ", DisplayName:="S03-2_半角空白")>
+    <DataRow("　", DisplayName:="S03-3_全角空白")>
+    <DataRow(vbTab, DisplayName:="S03-4_タブ")>
     Sub S03(replace As String)
         'テストデータの準備
         Dim data = CreateCsvDataRow(storeName:=replace)
@@ -33,12 +33,12 @@ Public Class StoreNameTests
     End Sub
 
     <TestMethod>
-    <DataRow(" 東京", DisplayName:="S04_before_space")>
-    <DataRow("東京 ", DisplayName:="S04_after_space")>
-    <DataRow(" 東京 ", DisplayName:="S04_both_space")>
-    <DataRow("　東京", DisplayName:="S04_before_zenkaku")>
-    <DataRow("東京　", DisplayName:="S04_after_zenkaku")>
-    <DataRow("　東京　", DisplayName:="S04_both_zenkaku")>
+    <DataRow(" 東京", DisplayName:="S04-1_先頭半角空白")>
+    <DataRow("東京 ", DisplayName:="S04-2_末尾半角空白")>
+    <DataRow(" 東京 ", DisplayName:="S04-3_両端半角空白")>
+    <DataRow("　東京", DisplayName:="S04-4_先頭全角空白")>
+    <DataRow("東京　", DisplayName:="S04-5_末尾全角空白")>
+    <DataRow("　東京　", DisplayName:="S04-6_両端全角空白")>
     Sub S04(replace As String)
         'テストデータの準備
         Dim data = CreateCsvDataRow(storeName:=replace)
@@ -95,8 +95,8 @@ Public Class StoreNameTests
     End Sub
 
     <TestMethod>
-    <DataRow("東京 本店", DisplayName:="S09_space")>
-    <DataRow("東京　本店", DisplayName:="S09_zenkakuspace")>
+    <DataRow("東京 本店", DisplayName:="S09-1_半角空白")>
+    <DataRow("東京　本店", DisplayName:="S09-2_全角空白")>
     Sub S09(replace As String)
         'テストデータの準備
         Dim data = CreateCsvDataRow(storeName:=replace)
@@ -111,9 +111,9 @@ Public Class StoreNameTests
     End Sub
 
     <TestMethod>
-    <DataRow(vbCrLf, DisplayName:="S10_CRLF")>
-    <DataRow(vbCr, DisplayName:="S10_CR")>
-    <DataRow(vbLf, DisplayName:="S10_LF")>
+    <DataRow(vbCrLf, DisplayName:="S10-1_CRLF")>
+    <DataRow(vbCr, DisplayName:="S10-2_CR")>
+    <DataRow(vbLf, DisplayName:="S10-3_LF")>
     Public Sub S10(newLine As String)
         ' 引用符で囲み、改行を店舗名の一部として読み込ませる
         Dim data = CreateCsvDataRow(storeName:="""東京" & newLine & "本店""")

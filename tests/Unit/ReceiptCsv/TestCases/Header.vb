@@ -30,24 +30,24 @@ Public Class HeaderTests
 
     <TestMethod>
     <DataRow("レシートIE,購入日,店舗名,合計金額,支払方法,費目",
-         1, "レシートID", DisplayName:="H05_レシートID")>
+         1, "レシートID", DisplayName:="H05-1_レシートID")>
     <DataRow("レシートID,購入,店舗名,合計金額,支払方法,費目",
-         2, "購入日", DisplayName:="H05_購入日")>
+         2, "購入日", DisplayName:="H05-2_購入日")>
     <DataRow("レシートID,購入日,店舗,合計金額,支払方法,費目",
-         3, "店舗名", DisplayName:="H05_店舗名")>
+         3, "店舗名", DisplayName:="H05-3_店舗名")>
     <DataRow("レシートID,購入日,店舗名,合計,支払方法,費目",
-         4, "合計金額", DisplayName:="H05_合計金額")>
+         4, "合計金額", DisplayName:="H05-4_合計金額")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払,費目",
-         5, "支払方法", DisplayName:="H05_支払方法")>
+         5, "支払方法", DisplayName:="H05-5_支払方法")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法,費",
-         6, "費目", DisplayName:="H05_費目")>
+         6, "費目", DisplayName:="H05-6_費目")>
     <DataRow("レシートID,店舗名,購入日,合計金額,支払方法,費目",
          2, "購入日", DisplayName:="H06")>
     <DataRow("レシートID,購入日, 店舗名,合計金額,支払方法,費目",
-         3, "店舗名", DisplayName:="H07_before")>
+         3, "店舗名", DisplayName:="H07-1_先頭空白")>
     <DataRow("レシートID,購入日,店舗名 ,合計金額,支払方法,費目",
-         3, "店舗名", DisplayName:="H07_after")>
-    Public Sub H05(testHeader As String,
+         3, "店舗名", DisplayName:="H07-2_末尾空白")>
+    Public Sub H05_H07(testHeader As String,
                columnNumber As Integer,
                expectedHeader As String)
 

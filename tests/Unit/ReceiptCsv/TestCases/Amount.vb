@@ -25,10 +25,10 @@ Public Class AmountTests
     End Sub
 
     <TestMethod>
-    <DataRow("", DisplayName:="A08_empty")>
-    <DataRow(" ", DisplayName:="A08_space")>
-    <DataRow("　", DisplayName:="A08_zenkakuspace")>
-    <DataRow(vbTab, DisplayName:="A08_tab")>
+    <DataRow("", DisplayName:="A08-1_空欄")>
+    <DataRow(" ", DisplayName:="A08-2_半角空白")>
+    <DataRow("　", DisplayName:="A08-3_全角空白")>
+    <DataRow(vbTab, DisplayName:="A08-4_タブ")>
     Sub A08(amount As String)
         'テストデータの準備
         Dim row = CreateCsvDataRow(totalAmount:=amount)
@@ -59,9 +59,9 @@ Public Class AmountTests
     End Sub
 
     <TestMethod>
-    <DataRow(" ", "", DisplayName:="A17_before_space")>
-    <DataRow("", " ", DisplayName:="A17_after_space")>
-    <DataRow(" ", " ", DisplayName:="A17_both_space")>
+    <DataRow(" ", "", DisplayName:="A17-1_先頭空白")>
+    <DataRow("", " ", DisplayName:="A17-2_末尾空白")>
+    <DataRow(" ", " ", DisplayName:="A17-3_両端空白")>
     Sub A17(before As String, after As String)
         'テストデータの準備
         Dim amount As String = before & DefaultTotalAmountText & after
