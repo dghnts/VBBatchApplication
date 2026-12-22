@@ -17,7 +17,7 @@ Public Class PurchaseDateTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, purchaseDate:=#2024-02-29#)
+        Me.AssertSingleRecord(result, purchaseDate:=#2024-02-29#)
     End Sub
 
     <TestMethod>
@@ -79,7 +79,7 @@ Public Class PurchaseDateTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, purchaseDate:=#0001-01-01#)
+        Me.AssertSingleRecord(result, purchaseDate:=#0001-01-01#)
 
     End Sub
 
@@ -139,7 +139,7 @@ Public Class PurchaseDateTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, purchaseDate:=expectedDate)
+        Me.AssertSingleRecord(result, purchaseDate:=expectedDate)
 
     End Sub
 

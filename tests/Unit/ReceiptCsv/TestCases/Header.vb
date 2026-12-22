@@ -73,7 +73,7 @@ Public Class HeaderTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        AssertDefaultRecord(result)
+        Me.AssertSingleRecord(result)
 
     End Sub
 
@@ -99,8 +99,7 @@ Public Class HeaderTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        Assert.IsNotNull(result)
-        Assert.AreEqual(0, result.Records.Count)
+        Me.AssertRecordCount(result, 0)
 
     End Sub
 

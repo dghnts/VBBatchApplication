@@ -49,21 +49,36 @@ Partial Public MustInherit Class ReceiptCsvTestBase
 
     End Sub
 
-    ' 基準レコードの検証
-    Private Protected Sub AssertDefaultRecord(
+    ' 読込結果と取得件数を検証する
+    Private Protected Sub AssertRecordCount(
+        result As ReceiptFile,
+        expectedCount As Integer)
+
+        Assert.IsNotNull(result)
+        Assert.IsNotNull(result.Records)
+        Assert.AreEqual(expectedCount, result.Records.Count)
+
+    End Sub
+
+    ' 1件だけ取得したことと全6項目を検証する
+    Private Protected Sub AssertSingleRecord(
         result As ReceiptFile,
         Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
         Optional purchaseDate As Nullable(Of DateTime) = Nothing,
         Optional totalAmount As Long = 1200L,
         Optional paymentMethod As String = DefaultPaymentMethod,
-        Optional category As String = DefaultCategory
-        )
+        Optional category As String = DefaultCategory)
 
-        Assert.IsNotNull(result)
-        Assert.AreEqual(1, result.Records.Count)
-
-        AssertRecord(result.Records(0), storeName, receiptId, purchaseDate, totalAmount, paymentMethod, category)
+        Me.AssertRecordCount(result, 1)
+        Me.AssertRecord(
+            result.Records(0),
+            storeName:=storeName,
+            receiptId:=receiptId,
+            purchaseDate:=purchaseDate,
+            totalAmount:=totalAmount,
+            paymentMethod:=paymentMethod,
+            category:=category)
 
     End Sub
 
@@ -73,8 +88,8 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         Optional receiptId As String = "",
         Optional purchaseDate As Nullable(Of DateTime) = Nothing,
         Optional totalAmount As Long = 1200L,
-        Optional paymentMethod As String = "現金",
-        Optional category As String = "食費")
+        Optional paymentMethod As String = DefaultPaymentMethod,
+        Optional category As String = DefaultCategory)
 
         Assert.IsNotNull(record)
         Assert.AreEqual(receiptId, record.ReceiptId)

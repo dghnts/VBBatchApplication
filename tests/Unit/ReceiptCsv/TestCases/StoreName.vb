@@ -13,7 +13,7 @@ Public Class StoreNameTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result, storeName:="ABC-123&Co.")
+        Me.AssertSingleRecord(result, storeName:="ABC-123&Co.")
 
     End Sub
 
@@ -59,7 +59,7 @@ Public Class StoreNameTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result, storeName:="店")
+        Me.AssertSingleRecord(result, storeName:="店")
 
     End Sub
 
@@ -90,7 +90,7 @@ Public Class StoreNameTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, storeName:=longStoreName)
+        Me.AssertSingleRecord(result, storeName:=longStoreName)
 
     End Sub
 
@@ -106,7 +106,7 @@ Public Class StoreNameTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, storeName:=replace)
+        Me.AssertSingleRecord(result, storeName:=replace)
 
     End Sub
 

@@ -21,7 +21,7 @@ Public Class AmountTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result, totalAmount:=expectedAmount)
+        Me.AssertSingleRecord(result, totalAmount:=expectedAmount)
     End Sub
 
     <TestMethod>

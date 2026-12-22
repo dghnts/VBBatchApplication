@@ -15,7 +15,7 @@ Public Class ReceiptIdTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result, receiptId:=receiptId_data)
+        Me.AssertSingleRecord(result, receiptId:=receiptId_data)
 
     End Sub
 
@@ -30,7 +30,7 @@ Public Class ReceiptIdTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result, receiptId:=TestGuid1)
+        Me.AssertSingleRecord(result, receiptId:=TestGuid1)
 
     End Sub
 
@@ -59,7 +59,7 @@ Public Class ReceiptIdTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result)
+        Me.AssertSingleRecord(result)
 
     End Sub
 
@@ -114,11 +114,10 @@ Public Class ReceiptIdTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        Assert.IsNotNull(result)
-        Assert.AreEqual(2, result.Records.Count)
+        Me.AssertRecordCount(result, 2)
 
-        AssertRecord(result.Records(0))
-        AssertRecord(result.Records(1))
+        Me.AssertRecord(result.Records(0))
+        Me.AssertRecord(result.Records(1))
 
     End Sub
 
@@ -137,11 +136,10 @@ Public Class ReceiptIdTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        Assert.IsNotNull(result)
-        Assert.AreEqual(2, result.Records.Count)
+        Me.AssertRecordCount(result, 2)
 
-        AssertRecord(result.Records(0), receiptId:=TestGuid1)
-        AssertRecord(result.Records(1), receiptId:=TestGuid2)
+        Me.AssertRecord(result.Records(0), receiptId:=TestGuid1)
+        Me.AssertRecord(result.Records(1), receiptId:=TestGuid2)
 
     End Sub
 

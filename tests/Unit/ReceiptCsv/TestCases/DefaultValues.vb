@@ -10,7 +10,7 @@ Public Class DefaultValuesTests
         Dim result As ReceiptFile =
             ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
-        AssertDefaultRecord(result)
+        Me.AssertSingleRecord(result)
     End Sub
 
 End Class

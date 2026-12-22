@@ -21,11 +21,10 @@ Public Class DataRowTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        Assert.IsNotNull(result)
-        Assert.AreEqual(2, result.Records.Count)
+        Me.AssertRecordCount(result, 2)
 
-        AssertRecord(result.Records(0), "店舗A")
-        AssertRecord(result.Records(1), "店舗B")
+        Me.AssertRecord(result.Records(0), storeName:="店舗A")
+        Me.AssertRecord(result.Records(1), storeName:="店舗B")
 
     End Sub
 
@@ -46,11 +45,10 @@ Public Class DataRowTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        Assert.IsNotNull(result)
-        Assert.AreEqual(2, result.Records.Count)
+        Me.AssertRecordCount(result, 2)
 
-        AssertRecord(result.Records(0), "店舗A")
-        AssertRecord(result.Records(1), "店舗B")
+        Me.AssertRecord(result.Records(0), storeName:="店舗A")
+        Me.AssertRecord(result.Records(1), storeName:="店舗B")
 
     End Sub
 
@@ -90,9 +88,7 @@ Public Class DataRowTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Assert.IsNotNull(result)
-        Assert.AreEqual(1, result.Records.Count)
-        AssertRecord(result.Records(0), expected)
+        Me.AssertSingleRecord(result, storeName:=expected)
 
     End Sub
 
@@ -122,7 +118,7 @@ Public Class DataRowTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        Me.AssertDefaultRecord(result)
+        Me.AssertSingleRecord(result)
 
     End Sub
 

@@ -76,8 +76,8 @@ Public Class ErrorsTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result1, receiptId:=TestGuid1)
-        AssertDefaultRecord(result2, receiptId:=TestGuid1)
+        Me.AssertSingleRecord(result1, receiptId:=TestGuid1)
+        Me.AssertSingleRecord(result2, receiptId:=TestGuid1)
 
     End Sub
 
@@ -92,7 +92,7 @@ Public Class ErrorsTests
         ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result)
+        Me.AssertSingleRecord(result)
 
         'ファイルの存在確認
         Assert.IsTrue(File.Exists(_csvFilePath))

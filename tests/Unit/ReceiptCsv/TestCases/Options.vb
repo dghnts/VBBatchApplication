@@ -15,7 +15,7 @@ Public Class OptionsTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, paymentMethod:=paymentMethod, category:=category)
+        Me.AssertSingleRecord(result, paymentMethod:=paymentMethod, category:=category)
     End Sub
 
     <TestMethod>
@@ -88,7 +88,7 @@ Public Class OptionsTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, paymentMethod:=paymentMethod, category:=category)
+        Me.AssertSingleRecord(result, paymentMethod:=paymentMethod, category:=category)
 
     End Sub
 
@@ -102,7 +102,7 @@ Public Class OptionsTests
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         '検証
-        AssertDefaultRecord(result, paymentMethod:="", category:="")
+        Me.AssertSingleRecord(result, paymentMethod:="", category:="")
     End Sub
 
     <TestMethod>
