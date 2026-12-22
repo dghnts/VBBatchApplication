@@ -214,9 +214,21 @@ Namespace VBSampleApp.Batch
                     $"{lineNumber} 行目の「合計金額」を円単位の整数で指定してください。")
             End If
 
+            ' 支払方法の前後空白チェック
+            If fields(4) <> fields(4).Trim(" "c, "　"c) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「支払方法」の前後に空白を含めることはできません。")
+            End If
+
             If fields(4).Length > 0 AndAlso Not paymentMethods.Contains(fields(4)) Then
                 Throw New ReceiptValidationException(
                     $"{lineNumber} 行目の「支払方法」が選択肢にありません。")
+            End If
+
+            ' 費目の前後空白チェック
+            If fields(5) <> fields(5).Trim(" "c, "　"c) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「費目」の前後に空白を含めることはできません。")
             End If
 
             If fields(5).Length > 0 AndAlso Not categories.Contains(fields(5)) Then

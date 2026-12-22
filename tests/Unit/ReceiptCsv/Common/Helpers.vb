@@ -54,13 +54,15 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
         Optional purchaseDate As Nullable(Of DateTime) = Nothing,
-        Optional totalAmount As Long = 1200L
+        Optional totalAmount As Long = 1200L,
+        Optional paymentMethod As String = DefaultPaymentMethod,
+        Optional category As String = DefaultCategory
         )
 
         Assert.IsNotNull(result)
         Assert.AreEqual(1, result.Records.Count)
 
-        AssertRecord(result.Records(0), storeName, receiptId, purchaseDate, totalAmount:=totalAmount)
+        AssertRecord(result.Records(0), storeName, receiptId, purchaseDate, totalAmount, paymentMethod, category)
 
     End Sub
 
