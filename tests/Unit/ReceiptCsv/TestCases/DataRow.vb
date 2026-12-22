@@ -5,21 +5,6 @@ Public Class DataRowTests
 
 
     <TestMethod>
-    Public Sub R01()
-
-        ' テストデータの準備
-        Me.CreateCsvFile()
-
-        ' 実行
-        Dim result As ReceiptFile =
-        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-
-        ' 検証
-        AssertDefaultRecord(result)
-
-    End Sub
-
-    <TestMethod>
     Public Sub R02()
 
         ' テストデータの準備

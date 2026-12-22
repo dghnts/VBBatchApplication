@@ -199,6 +199,12 @@ Namespace VBSampleApp.Batch
                     $"{lineNumber} 行目の「合計金額」が空欄です。")
             End If
 
+            ' 合計金額の前後空白チェック
+            If fields(3) <> fields(3).Trim(" "c, "　"c) Then
+                Throw New ReceiptValidationException(
+                    $"{lineNumber} 行目の「合計金額」の前後に空白を含めることはできません。")
+            End If
+
             Dim totalAmount As Long
             If Not Long.TryParse(fields(3),
                                  NumberStyles.AllowLeadingSign,

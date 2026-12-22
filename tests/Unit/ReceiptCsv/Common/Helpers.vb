@@ -1,5 +1,5 @@
-﻿Imports System.IO
-Imports System.Globalization
+﻿Imports System.Globalization
+Imports System.IO
 Imports System.Text
 
 Partial Public MustInherit Class ReceiptCsvTestBase
@@ -53,12 +53,14 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         result As ReceiptFile,
         Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
-        Optional purchaseDate As Nullable(Of DateTime) = Nothing)
+        Optional purchaseDate As Nullable(Of DateTime) = Nothing,
+        Optional totalAmount As Long = 1200L
+        )
 
         Assert.IsNotNull(result)
         Assert.AreEqual(1, result.Records.Count)
 
-        AssertRecord(result.Records(0), storeName, receiptId, purchaseDate)
+        AssertRecord(result.Records(0), storeName, receiptId, purchaseDate, totalAmount:=totalAmount)
 
     End Sub
 

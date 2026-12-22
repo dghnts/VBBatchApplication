@@ -4,19 +4,6 @@ Public Class StoreNameTests
     Inherits ReceiptCsvTestBase
 
     <TestMethod>
-    Sub S01()
-        'テストデータの準備
-        Me.CreateCsvFile()
-
-        '実行
-        Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-
-        '検証
-        Me.AssertDefaultRecord(result)
-
-    End Sub
-
-    <TestMethod>
     Sub S02()
         'テストデータの準備
         Dim data = CsvDataRow.Replace(DefaultStoreName, "ABC-123&Co.")

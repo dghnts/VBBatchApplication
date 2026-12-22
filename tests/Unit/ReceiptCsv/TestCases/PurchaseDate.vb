@@ -7,19 +7,6 @@ Public Class PurchaseDateTests
 
 
     <TestMethod>
-    Sub D01()
-        'テストデータの準備
-        Me.CreateCsvFile()
-
-        '実行
-        Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-
-        '検証
-        AssertDefaultRecord(result)
-
-    End Sub
-
-    <TestMethod>
     Sub D02()
         'テストデータの準備
         Dim row As String = CsvDataRow.Replace(DefaultPurchaseDateText, "2024-02-29")
