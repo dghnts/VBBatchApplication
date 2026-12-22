@@ -3,13 +3,12 @@
 Public Class ReceiptIdTests
     Inherits ReceiptCsvTestBase
 
-
     <TestMethod>
     <DataRow("", DisplayName:="I01")>
     <DataRow(TestGuid1, DisplayName:="I02")>
     Public Sub I01_I02(receiptId_data As String)
         ' テストデータの準備
-        Dim row As String = receiptId_data & CsvDataRow
+        Dim row As String = CreateCsvDataRow(receiptId:=receiptId_data)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行
@@ -23,8 +22,7 @@ Public Class ReceiptIdTests
     <TestMethod>
     Public Sub I03()
         ' テストデータの準備
-        Dim upperCase As String = TestGuid1.ToUpper()
-        Dim row As String = upperCase & CsvDataRow
+        Dim row As String = CreateCsvDataRow(receiptId:=TestGuid1.ToUpper())
 
         Me.CreateCsvFile(dataRow:=row)
 
@@ -42,27 +40,19 @@ Public Class ReceiptIdTests
     Public Sub I04_I06(original As String, replace As String)
         'テストデータの準備
         Dim guid As String = TestGuid1.Replace(original, replace)
-        Dim row As String = guid & CsvDataRow
+        Dim row As String = CreateCsvDataRow(receiptId:=guid)
 
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("レシートID", ex.Message)
-        Assert.Contains("GUID形式", ex.Message)
+        Me.AssertValidationError("2 行目", "レシートID", "GUID形式")
 
     End Sub
 
     <TestMethod>
     Public Sub I05()
         ' テストデータの準備
-        Dim row As String = " " & CsvDataRow
+        Dim row As String = CreateCsvDataRow(receiptId:=" ")
         Me.CreateCsvFile(dataRow:=row)
 
         '実行
@@ -76,65 +66,46 @@ Public Class ReceiptIdTests
     <TestMethod>
     Public Sub I07()
         ' テストデータの準備
-        Dim guid As String = TestGuid1 & CsvDataRow
+        Dim guid As String = CreateCsvDataRow(receiptId:=TestGuid1)
         Dim row As String = guid & vbCrLf & guid
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException = Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        Assert.Contains("3 行目", ex.Message)
-        Assert.Contains("レシートIDがCSV内で重複しています。", ex.Message)
+        Me.AssertValidationError("3 行目", "レシートID", "重複")
 
     End Sub
 
     <TestMethod>
     Public Sub I08()
         ' テストデータの準備
-        Dim row1 As String = TestGuid1 & CsvDataRow
-        Dim row2 As String = TestGuid1.ToUpper() & CsvDataRow
+        Dim row1 As String = CreateCsvDataRow(receiptId:=TestGuid1)
+        Dim row2 As String = CreateCsvDataRow(receiptId:=TestGuid1.ToUpper())
         Dim dataRows As String = row1 & vbCrLf & row2
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException = Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        Assert.Contains("3 行目", ex.Message)
-        Assert.Contains("レシートIDがCSV内で重複しています。", ex.Message)
+        Me.AssertValidationError("3 行目", "レシートID", "重複")
 
     End Sub
 
     <TestMethod>
     Public Sub I09()
         ' テストデータの準備
-        Dim row1 As String = TestGuid1 & CsvDataRow
-        Dim row2 As String = TestGuid1.Replace("-", "") & CsvDataRow
+        Dim row1 As String = CreateCsvDataRow(receiptId:=TestGuid1)
+        Dim row2 As String = CreateCsvDataRow(receiptId:=TestGuid1.Replace("-", ""))
         Dim dataRows As String = row1 & vbCrLf & row2
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException = Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        Assert.Contains("3 行目", ex.Message)
-        Assert.Contains("レシートID", ex.Message)
-        Assert.Contains("GUID形式", ex.Message)
+        Me.AssertValidationError("3 行目", "レシートID", "GUID形式")
 
     End Sub
 
     <TestMethod>
     Public Sub I10()
         'テストデータの準備
-        Dim dataRows As String = CsvDataRow & vbCrLf & CsvDataRow
+        Dim dataRows As String = CreateCsvDataRow & vbCrLf & CreateCsvDataRow
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
@@ -154,8 +125,8 @@ Public Class ReceiptIdTests
     <TestMethod>
     Public Sub I11()
         'テストデータの準備
-        Dim row1 As String = TestGuid1 & CsvDataRow
-        Dim row2 As String = TestGuid2 & CsvDataRow
+        Dim row1 As String = CreateCsvDataRow(receiptId:=TestGuid1)
+        Dim row2 As String = CreateCsvDataRow(receiptId:=TestGuid2)
 
         Dim dataRows As String = row1 & vbCrLf & row2
 
@@ -177,21 +148,12 @@ Public Class ReceiptIdTests
     <TestMethod>
     Public Sub I12()
         'テストデータの準備
-        Dim row1 As String = Guid.Empty.ToString("D") & CsvDataRow
+        Dim row1 As String = CreateCsvDataRow(receiptId:=Guid.Empty.ToString("D"))
 
         Me.CreateCsvFile(dataRow:=row1)
 
         ' 実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        ' エラーメッセージの検証
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("レシートID", ex.Message)
-        Assert.Contains("全桁ゼロ", ex.Message)
+        Me.AssertValidationError("2 行目", "レシートID", "全桁ゼロ")
 
     End Sub
 
@@ -202,21 +164,12 @@ Public Class ReceiptIdTests
     <DataRow("", " ", DisplayName:="I14_末尾空白")>
     Public Sub I13_I14(prefix As String, suffix As String)
         'テストデータの準備
-        Dim row As String = prefix & TestGuid1 & suffix & CsvDataRow
+        Dim row As String = CreateCsvDataRow(receiptId:=prefix & TestGuid1 & suffix)
 
         Me.CreateCsvFile(dataRow:=row)
 
         ' 実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        ' エラーメッセージの検証
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("レシートID", ex.Message)
-        Assert.Contains("GUID形式", ex.Message)
+        Me.AssertValidationError("2 行目", "レシートID", "GUID形式")
 
     End Sub
 

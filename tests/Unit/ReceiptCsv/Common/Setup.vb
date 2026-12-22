@@ -7,7 +7,6 @@ Partial Public MustInherit Class ReceiptCsvTestBase
     Protected Const DefaultAmount As String = "1200"
     Protected Const DefaultPaymentMethod As String = "現金"
     Protected Const DefaultCategory As String = "食費"
-    Protected Const CsvDataRow As String = "," & DefaultPurchaseDateText & "," & DefaultStoreName & "," & DefaultAmount & "," & DefaultPaymentMethod & "," & DefaultCategory
     Protected Const TestGuid1 As String = "550e8400-e29b-41d4-a716-446655440000"
     Protected Const TestGuid2 As String = "550e8400-e29b-41d4-a716-446655440001"
     Private Const TempDirectoryPrefix As String = "ReceiptCsvTests_"

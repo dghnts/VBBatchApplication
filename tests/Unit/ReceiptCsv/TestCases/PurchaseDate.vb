@@ -9,7 +9,7 @@ Public Class PurchaseDateTests
     <TestMethod>
     Sub D02()
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(DefaultPurchaseDateText, "2024-02-29")
+        Dim row As String = CreateCsvDataRow(purchaseDate:="2024-02-29")
 
         Me.CreateCsvFile(dataRow:=row)
 
@@ -30,19 +30,12 @@ Public Class PurchaseDateTests
     <DataRow(DefaultPurchaseDateText & " 12:00:00", DisplayName:="D09")>
     Sub D03_D09(replace As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(DefaultPurchaseDateText, replace)
+        Dim row As String = CreateCsvDataRow(purchaseDate:=replace)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
+        Me.AssertValidationError("2 行目", "購入日", "yyyy-MM-dd 形式")
 
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("購入日", ex.Message)
-        Assert.Contains("yyyy-MM-dd 形式", ex.Message)
     End Sub
 
     <TestMethod>
@@ -52,20 +45,12 @@ Public Class PurchaseDateTests
     <DataRow(vbTab, DisplayName:="D10_tab")>
     Public Sub D10(replace As String)
         'テストデータの準備
-        Dim dataRows As String = CsvDataRow.Replace(DefaultPurchaseDateText, replace)
+        Dim dataRows As String = CreateCsvDataRow(purchaseDate:=replace)
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("購入日", ex.Message)
-        Assert.Contains("空欄", ex.Message)
+        Me.AssertValidationError("2 行目", "購入日", "空欄")
 
     End Sub
 
@@ -74,33 +59,26 @@ Public Class PurchaseDateTests
     <DataRow(DefaultPurchaseDateText & " ", DisplayName:="D11_after")>
     Public Sub D11(replace As String)
         'テストデータの準備
-        Dim dataRows As String = CsvDataRow.Replace(DefaultPurchaseDateText, replace)
+        Dim dataRows As String = CreateCsvDataRow(purchaseDate:=replace)
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("購入日", ex.Message)
-        Assert.Contains("yyyy-MM-dd 形式", ex.Message)
+        Me.AssertValidationError("2 行目", "購入日", "yyyy-MM-dd 形式")
 
     End Sub
 
     <TestMethod>
     Public Sub D12()
         'テストデータの準備
-        Dim dataRows As String = CsvDataRow.Replace(DefaultPurchaseDateText, "0001-01-01")
+        Dim dataRows As String = CreateCsvDataRow(purchaseDate:="0001-01-01")
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
+        '検証
         AssertDefaultRecord(result, purchaseDate:=#0001-01-01#)
 
     End Sub
@@ -108,40 +86,24 @@ Public Class PurchaseDateTests
     <TestMethod>
     Public Sub D13()
         'テストデータの準備
-        Dim dataRows As String = CsvDataRow.Replace(DefaultPurchaseDateText, "9999-12-31")
+        Dim dataRows As String = CreateCsvDataRow(purchaseDate:="9999-12-31")
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("購入日", ex.Message)
-        Assert.Contains("未来日", ex.Message)
+        Me.AssertValidationError("2 行目", "購入日", "未来日")
 
     End Sub
 
     <TestMethod>
     Public Sub D14()
         'テストデータの準備
-        Dim dataRows As String = CsvDataRow.Replace(DefaultPurchaseDateText, "0000-01-01")
+        Dim dataRows As String = CreateCsvDataRow(purchaseDate:="0000-01-01")
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("購入日", ex.Message)
-        Assert.Contains("yyyy-MM-dd 形式", ex.Message)
+        Me.AssertValidationError("2 行目", "購入日", "yyyy-MM-dd 形式")
 
     End Sub
 
@@ -152,20 +114,12 @@ Public Class PurchaseDateTests
             DateTime.Today.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
 
         Dim dataRows As String =
-            CsvDataRow.Replace(DefaultPurchaseDateText, replaceDate)
+            CreateCsvDataRow(purchaseDate:=replaceDate)
 
         Me.CreateCsvFile(dataRow:=dataRows)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("購入日", ex.Message)
-        Assert.Contains("未来日", ex.Message)
+        Me.AssertValidationError("2 行目", "購入日", "未来日")
 
     End Sub
 
@@ -177,7 +131,7 @@ Public Class PurchaseDateTests
         'テストデータの準備
         Dim expectedDate As DateTime = DateTime.Today.AddDays(dateOffset)
         Dim replaceDate As String = expectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-        Dim dataRows As String = CsvDataRow.Replace(DefaultPurchaseDateText, replaceDate)
+        Dim dataRows As String = CreateCsvDataRow(purchaseDate:=replaceDate)
 
         Me.CreateCsvFile(dataRow:=dataRows)
 

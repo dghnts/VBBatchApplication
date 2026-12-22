@@ -1,15 +1,16 @@
-﻿<TestClass>
+﻿Imports System.Security.Cryptography.X509Certificates
+
+<TestClass>
 <TestCategory("DataRow")>
 Public Class DataRowTests
     Inherits ReceiptCsvTestBase
-
 
     <TestMethod>
     Public Sub R02()
 
         ' テストデータの準備
-        Dim row1 As String = CsvDataRow.Replace(DefaultStoreName, "店舗A")
-        Dim row2 As String = CsvDataRow.Replace(DefaultStoreName, "店舗B")
+        Dim row1 As String = CreateCsvDataRow(storeName:="店舗A")
+        Dim row2 As String = CreateCsvDataRow(storeName:="店舗B")
 
         Dim dataRows As String = row1 & vbCrLf & row2
 
@@ -33,8 +34,8 @@ Public Class DataRowTests
     <DataRow(" ", DisplayName:="R04")>
     Public Sub R03_R04(blankLine As String)
         'テストデータの準備
-        Dim row1 As String = CsvDataRow.Replace(DefaultStoreName, "店舗A")
-        Dim row2 As String = CsvDataRow.Replace(DefaultStoreName, "店舗B")
+        Dim row1 As String = CreateCsvDataRow(storeName:="店舗A")
+        Dim row2 As String = CreateCsvDataRow(storeName:="店舗B")
 
         Dim dataRows As String = row1 & vbCrLf & blankLine & vbCrLf & row2
 
@@ -54,24 +55,16 @@ Public Class DataRowTests
     End Sub
 
     <TestMethod>
-    <DataRow(",食費", "", DisplayName:="R05")>
-    <DataRow("食費", "食費,", DisplayName:="R06")>
-    Public Sub R05_R06(original As String, replace As String)
+    <DataRow(",2024-12-01,東京商店,1200,現金", DisplayName:="R05")>
+    <DataRow(",2024-12-01,東京商店,1200,現金,食費,", DisplayName:="R06")>
+    Public Sub R05_R06(row As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(original, replace)
 
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-             Sub()
-                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-             End Sub)
+        Me.AssertValidationError("2 行目", "列数が6列ではありません")
 
-        'エラーメッセージの検証
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("列数が6列ではありません", ex.Message)
     End Sub
 
     <TestMethod>
@@ -80,15 +73,8 @@ Public Class DataRowTests
         Me.CreateCsvFile(dataRow:=",,,,,")
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
+        Me.AssertValidationError("2 行目", "購入日", "空欄")
 
-        'エラーメッセージの検証
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("「購入日」が空欄です", ex.Message)
     End Sub
 
     <TestMethod>
@@ -96,7 +82,7 @@ Public Class DataRowTests
     <DataRow("""東京""""本店""", "東京""本店", DisplayName:="R09")>
     Public Sub R08_R09(replace As String, expected As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(DefaultStoreName, replace)
+        Dim row As String = CreateCsvDataRow(storeName:=replace)
 
         Me.CreateCsvFile(dataRow:=row)
 
@@ -115,20 +101,12 @@ Public Class DataRowTests
 
         ' テストデータの準備
         Dim row As String =
-        CsvDataRow.Replace(DefaultStoreName, """" & DefaultStoreName)
+        CreateCsvDataRow(storeName:="""" & DefaultStoreName)
 
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-             Sub()
-                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-             End Sub)
-
-        'エラーメッセージの検証
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("CSV形式が正しくありません。", ex.Message)
+        Me.AssertValidationError("2 行目", "CSV形式が正しくありません")
 
     End Sub
 

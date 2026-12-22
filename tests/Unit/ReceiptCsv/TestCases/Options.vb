@@ -4,11 +4,11 @@ Public Class OptionsTests
     Inherits ReceiptCsvTestBase
 
     <TestMethod>
-    <DataRow(DefaultPaymentMethod, "", DefaultCategory, DisplayName:="O02_paymentMethod")>
-    <DataRow(DefaultCategory, DefaultPaymentMethod, "", DisplayName:="O02_category")>
-    Sub O02(original As String, paymentMethod As String, category As String)
+    <DataRow("", DefaultCategory, DisplayName:="O02_paymentMethod")>
+    <DataRow(DefaultPaymentMethod, "", DisplayName:="O02_category")>
+    Sub O02(paymentMethod As String, category As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(original, "")
+        Dim row As String = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行
@@ -19,50 +19,34 @@ Public Class OptionsTests
     End Sub
 
     <TestMethod>
-    <DataRow(DefaultPaymentMethod, "Quoカード", "支払方法", DisplayName:="O03_paymentMethod")>
-    <DataRow(DefaultCategory, "アクセサリー", "費目", DisplayName:="O03_category")>
-    <DataRow(DefaultPaymentMethod, "card", "支払方法", DisplayName:="O06_paymentMethod")>
-    <DataRow(DefaultCategory, "food", "費目", DisplayName:="O06_category")>
-    Sub O03_O06(original As String, replace As String, name As String)
+    <DataRow("Quoカード", DefaultCategory, "支払方法", DisplayName:="O03_paymentMethod")>
+    <DataRow(DefaultPaymentMethod, "アクセサリー", "費目", DisplayName:="O03_category")>
+    <DataRow("card", DefaultCategory, "支払方法", DisplayName:="O06_paymentMethod")>
+    <DataRow(DefaultPaymentMethod, "food", "費目", DisplayName:="O06_category")>
+    Sub O03_O06(paymentMethod As String, category As String, name As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(original, replace)
+        Dim row As String = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains(name, ex.Message)
-        Assert.Contains("選択肢", ex.Message)
+        Me.AssertValidationError("2 行目", name, "選択肢")
 
     End Sub
 
     <TestMethod>
-    <DataRow(DefaultPaymentMethod, " ", "支払方法", DisplayName:="O04_paymentMethod")>
-    <DataRow(DefaultCategory, " ", "費目", DisplayName:="O04_category")>
-    <DataRow(DefaultPaymentMethod, " 現金", "支払方法", DisplayName:="O05_paymentMethod_before")>
-    <DataRow(DefaultCategory, " 食費", "費目", DisplayName:="O05_category_before")>
-    <DataRow(DefaultPaymentMethod, "現金 ", "支払方法", DisplayName:="O05_paymentMethod_after")>
-    <DataRow(DefaultCategory, "食費 ", "費目", DisplayName:="O05_category_after")>
-    Sub O04_O05(original As String, replace As String, name As String)
+    <DataRow(" ", DefaultCategory, "支払方法", DisplayName:="O04_paymentMethod")>
+    <DataRow(DefaultPaymentMethod, " ", "費目", DisplayName:="O04_category")>
+    <DataRow(" 現金", DefaultCategory, "支払方法", DisplayName:="O05_paymentMethod_before")>
+    <DataRow(DefaultPaymentMethod, " 食費", "費目", DisplayName:="O05_category_before")>
+    <DataRow("現金 ", DefaultCategory, "支払方法", DisplayName:="O05_paymentMethod_after")>
+    <DataRow(DefaultPaymentMethod, "食費 ", "費目", DisplayName:="O05_category_after")>
+    Sub O04_O05(paymentMethod As String, category As String, name As String)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(original, replace)
+        Dim row As String = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains(name, ex.Message)
-        Assert.Contains("空白", ex.Message)
+        Me.AssertValidationError("2 行目", name, "空白")
 
     End Sub
 
@@ -78,15 +62,7 @@ Public Class OptionsTests
         Me.CreateCsvFile()
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
-
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains(name, ex.Message)
-        Assert.Contains("選択肢", ex.Message)
+        Me.AssertValidationError("2 行目", name, "選択肢")
 
     End Sub
 
@@ -96,18 +72,15 @@ Public Class OptionsTests
     Sub O08(name As String, paymentMethod As String, category As String)
         'テストデータの準備
         Dim target As ISet(Of String)
-        Dim replace_column As String
         Dim row As String
         If (name = "支払方法") Then
             target = _paymentMethods
-            replace_column = DefaultPaymentMethod
         Else
             target = _categories
-            replace_column = DefaultCategory
         End If
 
         target.Clear()
-        row = CsvDataRow.Replace(replace_column, "")
+        row = CreateCsvDataRow(paymentMethod:=paymentMethod, category:=category)
 
         Me.CreateCsvFile(dataRow:=row)
 
@@ -122,7 +95,7 @@ Public Class OptionsTests
     <TestMethod>
     Sub O09()
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(DefaultPaymentMethod, "").Replace(DefaultCategory, "")
+        Dim row As String = CreateCsvDataRow(paymentMethod:="", category:="")
         Me.CreateCsvFile(dataRow:=row)
 
         '実行
@@ -135,23 +108,13 @@ Public Class OptionsTests
     <TestMethod>
     Sub O10()
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(
-            DefaultPaymentMethod & "," & DefaultCategory,
-            DefaultCategory & "," & DefaultPaymentMethod)
+        Dim row As String = CreateCsvDataRow(paymentMethod:=DefaultCategory, category:=DefaultPaymentMethod)
 
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub
-        )
+        Me.AssertValidationError("2 行目", "支払方法", "選択肢")
 
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("支払方法", ex.Message)
-        Assert.Contains("選択肢", ex.Message)
     End Sub
 
 End Class

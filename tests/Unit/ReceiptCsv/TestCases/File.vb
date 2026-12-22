@@ -6,17 +6,14 @@ Imports System.Text
 Public Class FileTests
     Inherits ReceiptCsvTestBase
 
-
     <TestMethod>
     Sub F02()
         'テストデータの準備
         Me.CreateCsvFile(encoding:=New UTF8Encoding(False))
 
         '実行・検証
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
+        Me.AssertValidationError("UTF-8 BOM")
+
     End Sub
 
     <TestMethod>
@@ -25,11 +22,10 @@ Public Class FileTests
     Sub F03_F04(encoding_number As Integer)
         'テストデータの準備
         Me.CreateCsvFile(encoding:=Encoding.GetEncoding(encoding_number))
+
         '実行・検証
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
+        Me.AssertValidationError("UTF-8 BOM")
+
     End Sub
 
     <TestMethod>
@@ -40,15 +36,9 @@ Public Class FileTests
     Sub F05_F07(data As Byte(), expectedMessage As String)
         'テストデータの準備
         Me.CreateBinaryFile(data)
-        '実行・検証
-        Dim ex As ReceiptValidationException =
-            Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
 
-        ' エラーメッセージの検証
-        Assert.Contains(expectedMessage, ex.Message)
+        '実行・検証
+        Me.AssertValidationError(expectedMessage)
 
     End Sub
 
@@ -77,6 +67,7 @@ Public Class FileTests
             Sub()
                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
             End Sub)
+
     End Sub
 
     <TestMethod>

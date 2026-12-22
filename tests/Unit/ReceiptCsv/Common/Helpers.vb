@@ -7,10 +7,11 @@ Partial Public MustInherit Class ReceiptCsvTestBase
     ' テスト用CSVファイルを作成
     Protected Sub CreateCsvFile(
         Optional header As String = CsvHeader,
-        Optional dataRow As String = CsvDataRow,
+        Optional dataRow As String = Nothing,
         Optional encoding As Encoding = Nothing,
         Optional newLine As String = vbCrLf,
-        Optional hasLastNewLine As Boolean = True)
+        Optional hasLastNewLine As Boolean = True,
+        Optional hasDataRow As Boolean = True)
 
         ' 文字コードの初期設定
         If encoding Is Nothing Then
@@ -24,8 +25,8 @@ Partial Public MustInherit Class ReceiptCsvTestBase
             lines.Add(header)
         End If
 
-        If dataRow IsNot Nothing Then
-            lines.Add(dataRow)
+        If hasDataRow Then
+            lines.Add(If(dataRow, CreateCsvDataRow()))
         End If
 
         Dim csvContent As String = String.Join(newLine, lines)
@@ -91,5 +92,40 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         Assert.AreEqual(category, record.Category)
 
     End Sub
+
+    ' CSV読込時の検証例外を確認
+    Private Protected Function AssertValidationError(
+    ParamArray expectedMessages As String()
+    ) As ReceiptValidationException
+
+        ' 例外型の検証
+        Dim ex As ReceiptValidationException =
+        Assert.ThrowsExactly(Of ReceiptValidationException)(
+            Sub()
+                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            End Sub)
+
+        ' エラーメッセージの検証
+        For Each expectedMessage As String In expectedMessages
+            Assert.Contains(expectedMessage, ex.Message)
+        Next
+
+        Return ex
+
+    End Function
+
+    ' CSVデータ行を生成する
+    Protected Function CreateCsvDataRow(
+    Optional receiptId As String = "",
+    Optional purchaseDate As String = DefaultPurchaseDateText,
+    Optional storeName As String = DefaultStoreName,
+    Optional totalAmount As String = DefaultAmount,
+    Optional paymentMethod As String = DefaultPaymentMethod,
+    Optional category As String = DefaultCategory
+    ) As String
+
+        Return $"{receiptId},{purchaseDate},{storeName},{totalAmount},{paymentMethod},{category}"
+
+    End Function
 
 End Class

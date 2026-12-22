@@ -1,8 +1,9 @@
-﻿<TestClass>
+﻿Imports System.CodeDom
+
+<TestClass>
 <TestCategory("Header")>
 Public Class HeaderTests
     Inherits ReceiptCsvTestBase
-
 
     <TestMethod>
     Public Sub H02()
@@ -11,15 +12,7 @@ Public Class HeaderTests
         Me.CreateCsvFile(header:=Nothing)
 
         ' 実行・検証
-        Dim ex As ReceiptValidationException =
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        ' エラーメッセージの検証
-        StringAssert.Contains(ex.Message, "1列目")
-        StringAssert.Contains(ex.Message, "レシートID")
+        Me.AssertValidationError("1列目", "レシートID")
 
     End Sub
 
@@ -31,10 +24,7 @@ Public Class HeaderTests
         Me.CreateCsvFile(header:=test_header)
 
         '実行・検証
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
+        Me.AssertValidationError("CSVヘッダー", "6列")
 
     End Sub
 
@@ -65,15 +55,7 @@ Public Class HeaderTests
         Me.CreateCsvFile(header:=testHeader)
 
         ' 実行・検証
-        Dim ex As ReceiptValidationException =
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        ' エラーメッセージの検証
-        StringAssert.Contains(ex.Message, $"{columnNumber}列目")
-        StringAssert.Contains(ex.Message, expectedHeader)
+        Me.AssertValidationError($"{columnNumber}列目", expectedHeader)
 
     End Sub
 
@@ -102,13 +84,7 @@ Public Class HeaderTests
         Me.CreateCsvFile(header:="""" & CsvHeader)
 
         ' 実行・検証
-        Dim ex As ReceiptValidationException =
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
-
-        StringAssert.Contains(ex.Message, "CSVヘッダーの形式")
+        Me.AssertValidationError("CSVヘッダーの形式")
 
     End Sub
 
@@ -116,7 +92,7 @@ Public Class HeaderTests
     Public Sub H10()
 
         ' テストデータの準備
-        Me.CreateCsvFile(dataRow:=Nothing)
+        Me.CreateCsvFile(hasDataRow:=False)
 
         ' 実行
         Dim result As ReceiptFile =

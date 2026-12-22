@@ -14,7 +14,7 @@ Public Class AmountTests
     <DataRow("-9223372036854775808", Long.MinValue, DisplayName:="A07")>
     Sub A02_A07(amount As String, expectedAmount As Long)
         'テストデータの準備
-        Dim row As String = CsvDataRow.Replace(DefaultAmount, amount)
+        Dim row As String = CreateCsvDataRow(totalAmount:=amount)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行
@@ -31,19 +31,12 @@ Public Class AmountTests
     <DataRow(vbTab, DisplayName:="A08_tab")>
     Sub A08(amount As String)
         'テストデータの準備
-        Dim row = CsvDataRow.Replace(DefaultAmount, amount)
+        Dim row = CreateCsvDataRow(totalAmount:=amount)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-              Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
+        Me.AssertValidationError("2 行目", "合計金額", "空欄")
 
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("合計金額", ex.Message)
-        Assert.Contains("空欄", ex.Message)
     End Sub
 
     <TestMethod>
@@ -57,19 +50,12 @@ Public Class AmountTests
     <DataRow("-9223372036854775809", DisplayName:="A16")>
     Sub A09_A16(amount As String)
         'テストデータの準備
-        Dim row = CsvDataRow.Replace(DefaultAmount, amount)
+        Dim row = CreateCsvDataRow(totalAmount:=amount)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-              Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
+        Me.AssertValidationError("2 行目", "合計金額", "円単位の整数")
 
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("合計金額", ex.Message)
-        Assert.Contains("円単位の整数", ex.Message)
     End Sub
 
     <TestMethod>
@@ -79,19 +65,12 @@ Public Class AmountTests
     Sub A17(before As String, after As String)
         'テストデータの準備
         Dim amount As String = before & DefaultAmount & after
-        Dim row = CsvDataRow.Replace(DefaultAmount, amount)
+        Dim row = CreateCsvDataRow(totalAmount:=amount)
         Me.CreateCsvFile(dataRow:=row)
 
         '実行・検証
-        Dim ex As ReceiptValidationException =
-              Assert.ThrowsExactly(Of ReceiptValidationException)(
-                Sub()
-                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-                End Sub)
+        Me.AssertValidationError("2 行目", "合計金額", "空白")
 
-        Assert.Contains("2 行目", ex.Message)
-        Assert.Contains("合計金額", ex.Message)
-        Assert.Contains("空白", ex.Message)
     End Sub
 
 End Class
