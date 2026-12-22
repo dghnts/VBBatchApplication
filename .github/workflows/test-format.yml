@@ -1,0 +1,28 @@
+name: VB test formatting
+
+on:
+  push:
+    paths:
+      - 'tests/Unit/**'
+      - 'scripts/Format-Tests.ps1'
+      - 'scripts/CommentFormat/**'
+      - '.github/workflows/test-format.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check VB test formatting
+        shell: pwsh
+        run: ./scripts/Format-Tests.ps1 -Check
