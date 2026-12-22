@@ -64,7 +64,7 @@ Public Class AmountTests
     <DataRow(" ", " ", DisplayName:="A17_both_space")>
     Sub A17(before As String, after As String)
         'テストデータの準備
-        Dim amount As String = before & DefaultAmount & after
+        Dim amount As String = before & DefaultTotalAmountText & after
         Dim row = CreateCsvDataRow(totalAmount:=amount)
         Me.CreateCsvFile(dataRow:=row)
 

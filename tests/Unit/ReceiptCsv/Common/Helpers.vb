@@ -66,7 +66,7 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
         Optional purchaseDate As Nullable(Of DateTime) = Nothing,
-        Optional totalAmount As Long = 1200L,
+        Optional totalAmount As Long = DefaultTotalAmount,
         Optional paymentMethod As String = DefaultPaymentMethod,
         Optional category As String = DefaultCategory)
 
@@ -87,7 +87,7 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         Optional storeName As String = DefaultStoreName,
         Optional receiptId As String = "",
         Optional purchaseDate As Nullable(Of DateTime) = Nothing,
-        Optional totalAmount As Long = 1200L,
+        Optional totalAmount As Long = DefaultTotalAmount,
         Optional paymentMethod As String = DefaultPaymentMethod,
         Optional category As String = DefaultCategory)
 
@@ -134,7 +134,7 @@ Partial Public MustInherit Class ReceiptCsvTestBase
     Optional receiptId As String = "",
     Optional purchaseDate As String = DefaultPurchaseDateText,
     Optional storeName As String = DefaultStoreName,
-    Optional totalAmount As String = DefaultAmount,
+    Optional totalAmount As String = DefaultTotalAmountText,
     Optional paymentMethod As String = DefaultPaymentMethod,
     Optional category As String = DefaultCategory
     ) As String

@@ -1,17 +1,6 @@
 ﻿Imports System.IO
 
 Partial Public MustInherit Class ReceiptCsvTestBase
-    Protected Const CsvHeader As String = "レシートID,購入日,店舗名,合計金額,支払方法,費目"
-    Protected Const DefaultPurchaseDateText As String = "2024-12-01"
-    Protected Const DefaultStoreName As String = "東京商店"
-    Protected Const DefaultAmount As String = "1200"
-    Protected Const DefaultPaymentMethod As String = "現金"
-    Protected Const DefaultCategory As String = "食費"
-    Protected Const TestGuid1 As String = "550e8400-e29b-41d4-a716-446655440000"
-    Protected Const TestGuid2 As String = "550e8400-e29b-41d4-a716-446655440001"
-    Private Const TempDirectoryPrefix As String = "ReceiptCsvTests_"
-    Private Const CsvFileName As String = "test.csv"
-
     ' 一時フォルダーのパス
     Private _tempDirectoryPath As String
 
@@ -40,12 +29,12 @@ Partial Public MustInherit Class ReceiptCsvTestBase
 
         ' 支払方法の選択肢一覧を初期化
         _paymentMethods = New HashSet(Of String)(StringComparer.Ordinal) From {
-            "現金",
+            DefaultPaymentMethod,
             "Card"
         }
         ' 費目の選択肢一覧を初期化
         _categories = New HashSet(Of String)(StringComparer.Ordinal) From {
-            "食費",
+            DefaultCategory,
             "Food"
         }
     End Sub
