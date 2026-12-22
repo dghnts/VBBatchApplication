@@ -87,6 +87,23 @@ UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
 
 購入日・店舗名・IDの追加検証は未実装です。[読込条件](docs/BATCH_EUC_WORK_PLAN.md)・[単体テスト仕様書](docs/ReceiptCsv.Read.Tests.md)・[デシジョンテーブル](docs/ReceiptCsv.Read.Decisions.md)を参照してください。
 
+## 単体テストのコード整形
+
+PowerShell 7 と .NET SDK を使用し、リポジトリのルートから実行します。
+
+```powershell
+# 手元のコードを整形する
+pwsh -File ./scripts/Format-Tests.ps1
+
+# ソースを変更せずに検査する
+pwsh -File ./scripts/Format-Tests.ps1 -Check
+```
+
+`tests/Unit` 配下の手書きの VB ファイルを対象に、`.editorconfig` に沿った空白の整形と、単独行のコメント記号直後の半角空白を1文字にそろえます。
+コメントの判定には SDK 付属の Roslyn を使います。XML ドキュメントコメント、行末コメント、文字列の内容はコメント整形の対象外です。
+
+[GitHub Actions](.github/workflows/test-format.yml) ではプルリクエストと対象ファイルのプッシュ時に `-Check` を実行します。違反や実行エラーがあれば終了コードが非ゼロになります。指摘された場合は手元で整形し、差分を確認してください。
+
 ## 運用上の未完了事項
 
 - タスク スケジューラへの登録と、毎週月曜日8:00・ログオン中のみ実行する設定

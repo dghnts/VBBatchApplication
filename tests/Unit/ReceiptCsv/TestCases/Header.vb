@@ -19,11 +19,11 @@ Public Class HeaderTests
     <TestMethod>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法", DisplayName:="H03")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法,費目,備考", DisplayName:="H04")>
-    Sub H03_H04(test_header As String)
-        'テストデータの準備
+    Public Sub H03_H04(test_header As String)
+        ' テストデータの準備
         Me.CreateCsvFile(header:=test_header)
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError("CSVヘッダー", "6列")
 
     End Sub
@@ -70,7 +70,7 @@ Public Class HeaderTests
 
         ' 実行
         Dim result As ReceiptFile =
-        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
         Me.AssertSingleRecord(result)
@@ -96,7 +96,7 @@ Public Class HeaderTests
 
         ' 実行
         Dim result As ReceiptFile =
-        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
         Me.AssertRecordCount(result, 0)

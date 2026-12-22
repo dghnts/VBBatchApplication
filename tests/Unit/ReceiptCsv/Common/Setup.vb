@@ -21,7 +21,7 @@ Partial Public MustInherit Class ReceiptCsvTestBase
         ' 一時フォルダーのパスを作成
         _tempDirectoryPath = Path.Combine(Path.GetTempPath(), TempDirectoryPrefix & Guid.NewGuid().ToString("N"))
 
-        '一時ディレクトリの作成
+        ' 一時ディレクトリの作成
         Directory.CreateDirectory(_tempDirectoryPath)
 
         ' テスト用CSVファイルのパスを設定

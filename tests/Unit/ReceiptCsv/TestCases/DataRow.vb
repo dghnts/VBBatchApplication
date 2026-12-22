@@ -18,7 +18,7 @@ Public Class DataRowTests
 
         ' 実行
         Dim result As ReceiptFile =
-        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
         Me.AssertRecordCount(result, 2)
@@ -32,7 +32,7 @@ Public Class DataRowTests
     <DataRow("", DisplayName:="R03")>
     <DataRow(" ", DisplayName:="R04")>
     Public Sub R03_R04(blankLine As String)
-        'テストデータの準備
+        ' テストデータの準備
         Dim row1 As String = CreateCsvDataRow(storeName:="店舗A")
         Dim row2 As String = CreateCsvDataRow(storeName:="店舗B")
 
@@ -42,7 +42,7 @@ Public Class DataRowTests
 
         ' 実行
         Dim result As ReceiptFile =
-        ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
         Me.AssertRecordCount(result, 2)
@@ -56,21 +56,21 @@ Public Class DataRowTests
     <DataRow(",2024-12-01,東京商店,1200,現金", DisplayName:="R05")>
     <DataRow(",2024-12-01,東京商店,1200,現金,食費,", DisplayName:="R06")>
     Public Sub R05_R06(row As String)
-        'テストデータの準備
+        ' テストデータの準備
 
         Me.CreateCsvFile(dataRow:=row)
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError("2 行目", "列数が6列ではありません")
 
     End Sub
 
     <TestMethod>
     Public Sub R07()
-        'テストデータの準備
+        ' テストデータの準備
         Me.CreateCsvFile(dataRow:=",,,,,")
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError("2 行目", "購入日", "空欄")
 
     End Sub
@@ -79,15 +79,15 @@ Public Class DataRowTests
     <DataRow("""東京,本店""", "東京,本店", DisplayName:="R08")>
     <DataRow("""東京""""本店""", "東京""本店", DisplayName:="R09")>
     Public Sub R08_R09(replace As String, expected As String)
-        'テストデータの準備
+        ' テストデータの準備
         Dim row As String = CreateCsvDataRow(storeName:=replace)
 
         Me.CreateCsvFile(dataRow:=row)
 
-        '実行
+        ' 実行
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
-        '検証
+        ' 検証
         Me.AssertSingleRecord(result, storeName:=expected)
 
     End Sub
@@ -97,11 +97,11 @@ Public Class DataRowTests
 
         ' テストデータの準備
         Dim row As String =
-        CreateCsvDataRow(storeName:="""" & DefaultStoreName)
+            CreateCsvDataRow(storeName:="""" & DefaultStoreName)
 
         Me.CreateCsvFile(dataRow:=row)
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError("2 行目", "CSV形式が正しくありません")
 
     End Sub
@@ -114,10 +114,10 @@ Public Class DataRowTests
         ' テストデータの準備
         Me.CreateCsvFile(newLine:=newLine, hasLastNewLine:=hasNewLine)
 
-        '実行
+        ' 実行
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
-        '検証
+        ' 検証
         Me.AssertSingleRecord(result)
 
     End Sub

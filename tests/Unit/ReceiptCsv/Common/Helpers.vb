@@ -110,15 +110,15 @@ Partial Public MustInherit Class ReceiptCsvTestBase
 
     ' CSV読込時の検証例外を確認
     Private Protected Function AssertValidationError(
-    ParamArray expectedMessages As String()
+        ParamArray expectedMessages As String()
     ) As ReceiptValidationException
 
         ' 例外型の検証
         Dim ex As ReceiptValidationException =
-        Assert.ThrowsExactly(Of ReceiptValidationException)(
-            Sub()
-                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-            End Sub)
+            Assert.ThrowsExactly(Of ReceiptValidationException)(
+                Sub()
+                    ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+                End Sub)
 
         ' エラーメッセージの検証
         For Each expectedMessage As String In expectedMessages
@@ -131,12 +131,12 @@ Partial Public MustInherit Class ReceiptCsvTestBase
 
     ' CSVデータ行を生成する
     Protected Function CreateCsvDataRow(
-    Optional receiptId As String = "",
-    Optional purchaseDate As String = DefaultPurchaseDateText,
-    Optional storeName As String = DefaultStoreName,
-    Optional totalAmount As String = DefaultTotalAmountText,
-    Optional paymentMethod As String = DefaultPaymentMethod,
-    Optional category As String = DefaultCategory
+        Optional receiptId As String = "",
+        Optional purchaseDate As String = DefaultPurchaseDateText,
+        Optional storeName As String = DefaultStoreName,
+        Optional totalAmount As String = DefaultTotalAmountText,
+        Optional paymentMethod As String = DefaultPaymentMethod,
+        Optional category As String = DefaultCategory
     ) As String
 
         Return $"{receiptId},{purchaseDate},{storeName},{totalAmount},{paymentMethod},{category}"

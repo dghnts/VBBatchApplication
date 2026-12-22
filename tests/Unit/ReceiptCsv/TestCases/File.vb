@@ -7,11 +7,11 @@ Public Class FileTests
     Inherits ReceiptCsvTestBase
 
     <TestMethod>
-    Sub F02()
-        'テストデータの準備
+    Public Sub F02()
+        ' テストデータの準備
         Me.CreateCsvFile(encoding:=New UTF8Encoding(False))
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError("UTF-8 BOM")
 
     End Sub
@@ -19,11 +19,11 @@ Public Class FileTests
     <TestMethod>
     <DataRow(932, DisplayName:="F03")>
     <DataRow(1200, DisplayName:="F04")>
-    Sub F03_F04(encoding_number As Integer)
-        'テストデータの準備
+    Public Sub F03_F04(encoding_number As Integer)
+        ' テストデータの準備
         Me.CreateCsvFile(encoding:=Encoding.GetEncoding(encoding_number))
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError("UTF-8 BOM")
 
     End Sub
@@ -33,18 +33,18 @@ Public Class FileTests
     <DataRow(New Byte() {&HEF}, "UTF-8 BOM", DisplayName:="F06-1_1バイト")>
     <DataRow(New Byte() {&HEF, &HBB}, "UTF-8 BOM", DisplayName:="F06-2_2バイト")>
     <DataRow(New Byte() {&HEF, &HBB, &HBF}, "CSVヘッダー", DisplayName:="F07")>
-    Sub F05_F07(data As Byte(), expectedMessage As String)
-        'テストデータの準備
+    Public Sub F05_F07(data As Byte(), expectedMessage As String)
+        ' テストデータの準備
         Me.CreateBinaryFile(data)
 
-        '実行・検証
+        ' 実行・検証
         Me.AssertValidationError(expectedMessage)
 
     End Sub
 
     <TestMethod>
-    Sub F08()
-        'テストデータの準備
+    Public Sub F08()
+        ' テストデータの準備
         Me.CreateCsvFile()
 
         ' CSVファイルをバイト配列として取得
@@ -52,9 +52,9 @@ Public Class FileTests
 
         ' 店舗名の先頭バイトの位置を取得
         Dim index As Integer =
-        Encoding.UTF8.GetPreamble().Length +
-        Encoding.UTF8.GetByteCount(
-            CsvHeader & vbCrLf & "," & DefaultPurchaseDateText & ",")
+            Encoding.UTF8.GetPreamble().Length +
+            Encoding.UTF8.GetByteCount(
+                CsvHeader & vbCrLf & "," & DefaultPurchaseDateText & ",")
 
         ' 不正なUTF-8バイトに置換
         data(index) = &HFF
@@ -62,7 +62,7 @@ Public Class FileTests
         ' CSVファイルを上書き
         Me.CreateBinaryFile(data)
 
-        '実行・検証
+        ' 実行・検証
         Assert.ThrowsExactly(Of DecoderFallbackException)(
             Sub()
                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
@@ -71,15 +71,15 @@ Public Class FileTests
     End Sub
 
     <TestMethod>
-    Sub F09()
-        'テストデータの準備
-        'CSVファイルは作成しない
+    Public Sub F09()
+        ' テストデータの準備
+        ' CSVファイルは作成しない
 
-        '実行・検証
+        ' 実行・検証
         Assert.ThrowsExactly(Of FileNotFoundException)(
-        Sub()
-            ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
-        End Sub)
+            Sub()
+                ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
+            End Sub)
     End Sub
 
 End Class
