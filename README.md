@@ -87,7 +87,9 @@ UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
 
 購入日・店舗名・IDの追加検証は未実装です。[読込条件](docs/BATCH_EUC_WORK_PLAN.md)・[単体テスト仕様書](docs/ReceiptCsv.Read.Tests.md)・[デシジョンテーブル](docs/ReceiptCsv.Read.Decisions.md)を参照してください。
 
-## 単体テストのコード整形
+## 単体テストの作成とコード整形
+
+テストの追加・変更時は[テストコーディング規約](docs/TEST_CODING_STYLE.md)を参照してください。テストIDの採番、入力データの作成、正常系・異常系の検証方法を実例付きでまとめています。
 
 PowerShell 7 と .NET SDK を使用し、リポジトリのルートから実行します。
 
