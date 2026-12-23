@@ -13,19 +13,17 @@ Public Class FileTests
 
         ' 実行・検証
         Me.AssertValidationError("UTF-8 BOM")
-
     End Sub
 
     <TestMethod>
     <DataRow(932, DisplayName:="F03")>
     <DataRow(1200, DisplayName:="F04")>
-    Public Sub F03_F04(encoding_number As Integer)
+    Public Sub F03_F04(codePage As Integer)
         ' テストデータの準備
-        Me.CreateCsvFile(encoding:=Encoding.GetEncoding(encoding_number))
+        Me.CreateCsvFile(encoding:=Encoding.GetEncoding(codePage))
 
         ' 実行・検証
         Me.AssertValidationError("UTF-8 BOM")
-
     End Sub
 
     <TestMethod>
@@ -33,47 +31,39 @@ Public Class FileTests
     <DataRow(New Byte() {&HEF}, "UTF-8 BOM", DisplayName:="F06-1_1バイト")>
     <DataRow(New Byte() {&HEF, &HBB}, "UTF-8 BOM", DisplayName:="F06-2_2バイト")>
     <DataRow(New Byte() {&HEF, &HBB, &HBF}, "CSVヘッダー", DisplayName:="F07")>
-    Public Sub F05_F07(data As Byte(), expectedMessage As String)
+    Public Sub F05_F07(bytes As Byte(), expectedMessage As String)
         ' テストデータの準備
-        Me.CreateBinaryFile(data)
+        Me.CreateBinaryFile(bytes)
 
         ' 実行・検証
         Me.AssertValidationError(expectedMessage)
-
     End Sub
 
     <TestMethod>
     Public Sub F08()
         ' テストデータの準備
         Me.CreateCsvFile()
+        Dim bytes As Byte() = File.ReadAllBytes(_csvFilePath)
 
-        ' CSVファイルをバイト配列として取得
-        Dim data As Byte() = File.ReadAllBytes(_csvFilePath)
-
-        ' 店舗名の先頭バイトの位置を取得
-        Dim index As Integer =
+        ' BOMとヘッダーを残し、店舗名の先頭バイトだけを不正な値に置き換える
+        Dim byteIndex As Integer =
             Encoding.UTF8.GetPreamble().Length +
             Encoding.UTF8.GetByteCount(
                 CsvHeader & vbCrLf & "," & DefaultPurchaseDateText & ",")
-
-        ' 不正なUTF-8バイトに置換
-        data(index) = &HFF
-
-        ' CSVファイルを上書き
-        Me.CreateBinaryFile(data)
+        bytes(byteIndex) = &HFF
+        Me.CreateBinaryFile(bytes)
 
         ' 実行・検証
         Assert.ThrowsExactly(Of DecoderFallbackException)(
             Sub()
                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
             End Sub)
-
     End Sub
 
     <TestMethod>
     Public Sub F09()
         ' テストデータの準備
-        ' CSVファイルは作成しない
+        ' ファイルが存在しない場合を検証するため、専用フォルダーだけを使用する
 
         ' 実行・検証
         Assert.ThrowsExactly(Of FileNotFoundException)(
@@ -81,5 +71,4 @@ Public Class FileTests
                 ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
             End Sub)
     End Sub
-
 End Class

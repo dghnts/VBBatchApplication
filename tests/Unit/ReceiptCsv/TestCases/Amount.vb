@@ -10,16 +10,16 @@ Public Class AmountTests
     <DataRow("001200", 1200L, DisplayName:="A05")>
     <DataRow("9223372036854775807", Long.MaxValue, DisplayName:="A06")>
     <DataRow("-9223372036854775808", Long.MinValue, DisplayName:="A07")>
-    Public Sub A02_A07(amount As String, expectedAmount As Long)
+    Public Sub A02_A07(totalAmount As String, expectedTotalAmount As Long)
         ' テストデータの準備
-        Dim row As String = CreateCsvDataRow(totalAmount:=amount)
+        Dim row As String = Me.CreateCsvDataRow(totalAmount:=totalAmount)
         Me.CreateCsvFile(dataRow:=row)
 
         ' 実行
         Dim result As ReceiptFile = ReceiptCsv.Read(_csvFilePath, _paymentMethods, _categories)
 
         ' 検証
-        Me.AssertSingleRecord(result, totalAmount:=expectedAmount)
+        Me.AssertSingleRecord(result, totalAmount:=expectedTotalAmount)
     End Sub
 
     <TestMethod>
@@ -27,14 +27,13 @@ Public Class AmountTests
     <DataRow(" ", DisplayName:="A08-2_半角空白")>
     <DataRow("　", DisplayName:="A08-3_全角空白")>
     <DataRow(vbTab, DisplayName:="A08-4_タブ")>
-    Public Sub A08(amount As String)
+    Public Sub A08(totalAmount As String)
         ' テストデータの準備
-        Dim row = CreateCsvDataRow(totalAmount:=amount)
+        Dim row As String = Me.CreateCsvDataRow(totalAmount:=totalAmount)
         Me.CreateCsvFile(dataRow:=row)
 
         ' 実行・検証
         Me.AssertValidationError("2 行目", "合計金額", "空欄")
-
     End Sub
 
     <TestMethod>
@@ -46,29 +45,26 @@ Public Class AmountTests
     <DataRow("1E3", DisplayName:="A14")>
     <DataRow("9223372036854775808", DisplayName:="A15")>
     <DataRow("-9223372036854775809", DisplayName:="A16")>
-    Public Sub A09_A16(amount As String)
+    Public Sub A09_A16(totalAmount As String)
         ' テストデータの準備
-        Dim row = CreateCsvDataRow(totalAmount:=amount)
+        Dim row As String = Me.CreateCsvDataRow(totalAmount:=totalAmount)
         Me.CreateCsvFile(dataRow:=row)
 
         ' 実行・検証
         Me.AssertValidationError("2 行目", "合計金額", "円単位の整数")
-
     End Sub
 
     <TestMethod>
     <DataRow(" ", "", DisplayName:="A17-1_先頭空白")>
     <DataRow("", " ", DisplayName:="A17-2_末尾空白")>
     <DataRow(" ", " ", DisplayName:="A17-3_両端空白")>
-    Public Sub A17(before As String, after As String)
+    Public Sub A17(prefix As String, suffix As String)
         ' テストデータの準備
-        Dim amount As String = before & DefaultTotalAmountText & after
-        Dim row = CreateCsvDataRow(totalAmount:=amount)
+        Dim totalAmount As String = prefix & DefaultTotalAmountText & suffix
+        Dim row As String = Me.CreateCsvDataRow(totalAmount:=totalAmount)
         Me.CreateCsvFile(dataRow:=row)
 
         ' 実行・検証
         Me.AssertValidationError("2 行目", "合計金額", "空白")
-
     End Sub
-
 End Class

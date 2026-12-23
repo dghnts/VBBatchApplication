@@ -123,7 +123,7 @@ Namespace VBSampleApp.Batch
             If Not String.IsNullOrWhiteSpace(receiptId) Then
                 Dim parsedId As Guid
 
-                '文字数・形式チェック
+                ' 文字数・形式チェック
                 If receiptId.Length <> 36 OrElse
                     Not Guid.TryParseExact(receiptId, "D", parsedId) Then
                     Throw New ReceiptValidationException(
@@ -136,10 +136,10 @@ Namespace VBSampleApp.Batch
                         $"{lineNumber} 行目の「レシートID」に全桁ゼロは指定できません。")
                 End If
 
-                'GUIDの正規化
+                ' GUIDの正規化
                 receiptId = parsedId.ToString("D")
 
-                '重複チェック
+                ' 重複チェック
                 If Not seenIds.Add(receiptId) Then
                     Throw New ReceiptValidationException($"{lineNumber} 行目のレシートIDがCSV内で重複しています。")
                 End If
@@ -163,7 +163,7 @@ Namespace VBSampleApp.Batch
                     $"{lineNumber} 行目の「購入日」を yyyy-MM-dd 形式で指定してください。")
             End If
 
-            '購入日の未来日チェック
+            ' 購入日の未来日チェック
             If purchaseDate > DateTime.Today Then
                 Throw New ReceiptValidationException(
                     $"{lineNumber} 行目の「購入日」に未来日は指定できません。")
@@ -251,14 +251,14 @@ Namespace VBSampleApp.Batch
                     FileMode.Open,
                     FileAccess.Read,
                     FileShare.Read)
-                'ファイルサイズが3バイト未満の場合はBOM付きではないと判断する'
+                ' ファイルサイズが3バイト未満の場合はBOM付きではないと判断する
                 If stream.Length < 3 Then
                     Throw New ReceiptValidationException("CSVはUTF-8 BOM付きで保存してください。")
                 End If
 
-                '先頭の3バイトがBOMかどうかを確認する'
+                ' 先頭の3バイトがBOMかどうかを確認する
                 Dim bom(2) As Byte
-                '先頭の3バイトを読み込む'
+                ' 先頭の3バイトを読み込む
                 If stream.Read(bom, 0, bom.Length) <> bom.Length OrElse
                    bom(0) <> &HEF OrElse bom(1) <> &HBB OrElse bom(2) <> &HBF Then
                     Throw New ReceiptValidationException("CSVはUTF-8 BOM付きで保存してください。")
@@ -268,7 +268,7 @@ Namespace VBSampleApp.Batch
 
         Private Shared Function Escape(value As String) As String
             If value Is Nothing Then Return String.Empty
-            '値にカンマ、ダブルクォート、改行が含まれていない場合はそのまま返す'
+            ' 値にカンマ、ダブルクォート、改行が含まれていない場合はそのまま返す
             If value.IndexOfAny({","c, """"c, ChrW(13), ChrW(10)}) < 0 Then Return value
             Return """" & value.Replace("""", """""") & """"
         End Function

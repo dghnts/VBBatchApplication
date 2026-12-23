@@ -18,21 +18,16 @@ Partial Public MustInherit Class ReceiptCsvTestBase
 
     <TestInitialize>
     Public Sub TestInitialize()
-        ' 一時フォルダーのパスを作成
+        ' 並列実行でもファイルが競合しないようにテストごとに専用フォルダーを作成する
         _tempDirectoryPath = Path.Combine(Path.GetTempPath(), TempDirectoryPrefix & Guid.NewGuid().ToString("N"))
-
-        ' 一時ディレクトリの作成
         Directory.CreateDirectory(_tempDirectoryPath)
-
-        ' テスト用CSVファイルのパスを設定
         _csvFilePath = Path.Combine(_tempDirectoryPath, CsvFileName)
 
-        ' 支払方法の選択肢一覧を初期化
+        ' 選択肢を空にするテストが他のケースに影響しないよう、毎回作り直す
         _paymentMethods = New HashSet(Of String)(StringComparer.Ordinal) From {
             DefaultPaymentMethod,
             "Card"
         }
-        ' 費目の選択肢一覧を初期化
         _categories = New HashSet(Of String)(StringComparer.Ordinal) From {
             DefaultCategory,
             "Food"
@@ -58,5 +53,4 @@ Partial Public MustInherit Class ReceiptCsvTestBase
             Throw
         End Try
     End Sub
-
 End Class
