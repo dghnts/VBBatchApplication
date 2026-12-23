@@ -6,7 +6,7 @@ VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソ�
 
 - `src/App` は画面アプリ、`src/Batch` はレシート取込バッチです。
 - `tests/Unit` は単体テスト、`tests/Integration` は結合テストの配置先です。
-- `docs` に[入力検証のコーディング規約](docs/INPUT_VALIDATION.md)、[作業計画書](docs/BATCH_EUC_WORK_PLAN.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
+- `docs` に[入力検証のコーディング規約](docs/INPUT_VALIDATION.md)、[作業計画書（要件・残作業）](docs/BATCH_EUC_WORK_PLAN.md)、[作業ログ（変更履歴・テスト結果）](docs/WORK_LOG.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
 
 ## 必要な環境
 
@@ -85,7 +85,17 @@ UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
 
 ヘッダーのみのCSVと0円のレシートも有効です。購入日は処理日当日まで、店舗名は1～100文字で入力してください。店舗名の前後の半角・全角スペースと改行は使用できません。途中のスペースは保持されます。訂正用IDは前後に空白のないハイフン付き36文字のGUIDとし、全桁ゼロや同一CSV内の重複は不可です。英字の大小は区別しません。
 
-購入日・店舗名・IDの追加検証は未実装です。[読込条件](docs/BATCH_EUC_WORK_PLAN.md)・[単体テスト仕様書](docs/ReceiptCsv.Read.Tests.md)・[デシジョンテーブル](docs/ReceiptCsv.Read.Decisions.md)を参照してください。
+空白文字だけのIDは暫定的に空欄として扱います。[読込条件](docs/BATCH_EUC_WORK_PLAN.md)・[単体テスト仕様書](docs/ReceiptCsv.Read.Tests.md)・[デシジョンテーブル](docs/ReceiptCsv.Read.Decisions.md)を参照してください。
+
+## 単体テストの実行
+
+リポジトリのルートで次のコマンドを実行します。
+
+```powershell
+dotnet test .\tests\Unit\UnitTests.vbproj -c Release
+```
+
+各ケースの入力例は[テストデータ集](docs/ReceiptCsv.Read.Data.md)で確認できます。
 
 ## 単体テストの作成とコード整形
 
@@ -111,13 +121,3 @@ pwsh -File ./scripts/Format-Tests.ps1 -Check
 独自の空行ルールはスクリプトと CI で適用します。Visual Studio の保存時クリーンアップではこのスクリプトは起動しません。
 
 [GitHub Actions](.github/workflows/test-format.yml) ではプルリクエストと対象ファイルのプッシュ時に `-Check` を実行します。違反や実行エラーがあれば終了コードが非ゼロになります。指摘された場合は手元で整形し、差分を確認してください。
-
-## 運用上の未完了事項
-
-- タスク スケジューラへの登録と、毎週月曜日8:00・ログオン中のみ実行する設定
-- システム障害時のロールバック経路の検証と、自動テストの整備
-- 支払方法・費目の初期選択肢の確認
-- CSVの分割単位や、異なるファイル間で同じレシートを登録する場合の運用ルール
-- USBバックアップ（初回実装の対象外）
-
-要件・合意事項の詳細と進捗は [BATCH_EUC_WORK_PLAN.md](docs/BATCH_EUC_WORK_PLAN.md) を参照してください。
