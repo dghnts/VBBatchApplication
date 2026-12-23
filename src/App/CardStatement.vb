@@ -22,7 +22,7 @@ Friend NotInheritable Class CardStatement
     End Sub
 
     Public Shared Function ReadCsv(path As String) As List(Of CardStatement)
-        Dim requiredColumns = {"利用日", "利用先", "利用金額", "引き落とし予定日", "引き落とし金額"}
+        Dim requiredColumns As String() = {"利用日", "利用先", "利用金額", "引き落とし予定日", "引き落とし金額"}
         Dim statements As New List(Of CardStatement)
 
         Using reader As New StreamReader(path, New UTF8Encoding(True, True), False)
@@ -31,10 +31,10 @@ Friend NotInheritable Class CardStatement
                 parser.HasFieldsEnclosedInQuotes = True
 
                 Try
-                    Dim headers = If(parser.ReadFields(), Array.Empty(Of String)())
+                    Dim headers As String() = If(parser.ReadFields(), Array.Empty(Of String)())
                     Dim indexes(requiredColumns.Length - 1) As Integer
                     For i = 0 To requiredColumns.Length - 1
-                        Dim column = requiredColumns(i)
+                        Dim column As String = requiredColumns(i)
                         indexes(i) = Array.IndexOf(headers, column)
                         If indexes(i) < 0 Then
                             Throw New InvalidDataException($"必須列「{column}」がありません。")
@@ -45,13 +45,13 @@ Friend NotInheritable Class CardStatement
                     Next
 
                     While Not parser.EndOfData
-                        Dim lineNumber = parser.LineNumber
-                        Dim fields = parser.ReadFields()
+                        Dim lineNumber As Long = parser.LineNumber
+                        Dim fields As String() = parser.ReadFields()
                         If fields.Length <> headers.Length Then
                             Throw New InvalidDataException($"{lineNumber} 行目の列数が見出しと一致しません。")
                         End If
 
-                        Dim merchant = fields(indexes(1))
+                        Dim merchant As String = fields(indexes(1))
                         If String.IsNullOrWhiteSpace(merchant) Then
                             Throw New InvalidDataException($"{lineNumber} 行目の利用先が空欄です。")
                         End If

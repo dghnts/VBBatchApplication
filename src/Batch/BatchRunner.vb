@@ -6,36 +6,36 @@ Imports System.Linq
 Imports System.Security.Cryptography
 
 Friend NotInheritable Class BatchRunner
-    Private ReadOnly paths As AppPaths
+    Private ReadOnly _paths As AppPaths
 
     ' パスクラスの初期化(パスの設定)
     Public Sub New(paths As AppPaths)
-        Me.paths = paths
+        _paths = paths
     End Sub
 
     Public Function Run() As Integer
         ' パスのディレクトリを作成する
-        paths.EnsureDirectories()
+        _paths.EnsureDirectories()
 
         ' logの出力
-        Using logger As New BatchLogger(paths.LogDirectory)
-            Dim validationFailure = False
-            Dim systemFailure = False
+        Using logger As New BatchLogger(_paths.LogDirectory)
+            Dim validationFailure As Boolean = False
+            Dim systemFailure As Boolean = False
             Dim database As New ReceiptDatabase()
 
             ' 出力を開始
             Try
                 database.Initialize()
-                If Not File.Exists(paths.TemplatePath) Then ReceiptCsv.WriteTemplate(paths.TemplatePath)
+                If Not File.Exists(_paths.TemplatePath) Then ReceiptCsv.WriteTemplate(_paths.TemplatePath)
 
                 logger.Information("バッチ処理を開始しました。")
-                Dim inputFiles = Directory.GetFiles(paths.InputDirectory, "*.csv").
+                Dim inputFiles As String() = Directory.GetFiles(_paths.InputDirectory, "*.csv").
                     OrderBy(Function(path) System.IO.Path.GetFileName(path), StringComparer.OrdinalIgnoreCase).
                     ToArray()
 
                 For Each inputPath In inputFiles
                     ' ファイル名を取得
-                    Dim fileName = Path.GetFileName(inputPath)
+                    Dim fileName As String = Path.GetFileName(inputPath)
                     Dim contentHash As String
                     ' ファイルのハッシュ値を計算する
                     Try
@@ -59,7 +59,7 @@ Friend NotInheritable Class BatchRunner
                     ' ファイルの取り込み状況に応じて処理を分ける
                     If String.Equals(existingStatus, "Imported", StringComparison.Ordinal) Then
                         Try
-                            MoveToProcessed(inputPath, paths.ProcessedDirectory)
+                            MoveToProcessed(inputPath, _paths.ProcessedDirectory)
                             logger.Warning($"取込済みと同じ内容のファイルを再取込せず、処理済みに移動しました: {fileName}")
                         Catch ex As Exception
                             logger.Error($"取込済みファイル「{fileName}」を処理済みに移動できません: {ex.Message}")
@@ -106,18 +106,18 @@ Friend NotInheritable Class BatchRunner
                         Exit For
                     End Try
 
-                    Dim databaseCommitted = False
+                    Dim databaseCommitted As Boolean = False
                     ' CSVファイルをデータベースに取り込む
                     Try
-                        Dim importedCount = database.ImportFile(contentHash, fileName, receiptFile.Records)
+                        Dim importedCount As Integer = database.ImportFile(contentHash, fileName, receiptFile.Records)
                         If importedCount < 0 Then
                             logger.Warning($"取込済みと判定されたファイルを再取込しませんでした: {fileName}")
-                            MoveToProcessed(inputPath, paths.ProcessedDirectory)
+                            MoveToProcessed(inputPath, _paths.ProcessedDirectory)
                             Continue For
                         End If
 
                         databaseCommitted = True
-                        MoveToProcessed(inputPath, paths.ProcessedDirectory)
+                        MoveToProcessed(inputPath, _paths.ProcessedDirectory)
                         logger.Information($"ファイルを取り込みました: {fileName}（{importedCount.ToString(CultureInfo.InvariantCulture)} 件）")
                     Catch ex As Exception
                         If Not databaseCommitted Then
@@ -135,7 +135,7 @@ Friend NotInheritable Class BatchRunner
 
                 ' 集計CSVを出力する
                 Try
-                    WriteMonthlySummary(database, paths.SummaryPath)
+                    WriteMonthlySummary(database, _paths.SummaryPath)
                 Catch ex As Exception
                     logger.Error($"集計CSVを出力できません: {ex.Message}")
                     systemFailure = True
@@ -173,11 +173,11 @@ Friend NotInheritable Class BatchRunner
     End Function
 
     Private Shared Sub MoveToProcessed(inputPath As String, processedDirectory As String)
-        Dim fileName = Path.GetFileName(inputPath)
-        Dim targetPath = Path.Combine(processedDirectory, fileName)
+        Dim fileName As String = Path.GetFileName(inputPath)
+        Dim targetPath As String = Path.Combine(processedDirectory, fileName)
         If File.Exists(targetPath) Then
-            Dim name = Path.GetFileNameWithoutExtension(fileName)
-            Dim extension = Path.GetExtension(fileName)
+            Dim name As String = Path.GetFileNameWithoutExtension(fileName)
+            Dim extension As String = Path.GetExtension(fileName)
             targetPath = Path.Combine(
                 processedDirectory,
                 name & "-" & DateTime.UtcNow.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) & extension)
@@ -196,7 +196,7 @@ Friend NotInheritable Class BatchRunner
             })
         Next
 
-        Dim temporaryPath = outputPath & "." & Guid.NewGuid().ToString("N") & ".tmp"
+        Dim temporaryPath As String = outputPath & "." & Guid.NewGuid().ToString("N") & ".tmp"
         Try
             ReceiptCsv.WriteRows(temporaryPath, rows)
             If File.Exists(outputPath) Then

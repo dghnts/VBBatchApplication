@@ -7,13 +7,13 @@ Imports System.Text
 Friend NotInheritable Class BatchLogger
     Implements IDisposable
 
-    Private ReadOnly writer As StreamWriter
+    Private ReadOnly _writer As StreamWriter
 
     Public Sub New(logDirectory As String)
 
         RemoveExpiredLogs(logDirectory)
-        Dim logPath = Path.Combine(logDirectory, "batch-" & DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture) & ".log")
-        writer = New StreamWriter(logPath, True, New UTF8Encoding(True)) With {
+        Dim logPath As String = Path.Combine(logDirectory, "batch-" & DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture) & ".log")
+        _writer = New StreamWriter(logPath, True, New UTF8Encoding(True)) With {
             .AutoFlush = True
         }
     End Sub
@@ -31,22 +31,22 @@ Friend NotInheritable Class BatchLogger
     End Sub
 
     Private Sub Write(level As String, message As String)
-        Dim safeMessage = If(message, String.Empty).
+        Dim safeMessage As String = If(message, String.Empty).
             Replace(ControlChars.Cr, " ").
             Replace(ControlChars.Lf, " ")
-        Dim line = $"{DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)} [{level}] {safeMessage}"
-        writer.WriteLine(line)
+        Dim line As String = $"{DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)} [{level}] {safeMessage}"
+        _writer.WriteLine(line)
         Console.WriteLine(line)
     End Sub
 
     Private Shared Sub RemoveExpiredLogs(logDirectory As String)
-        Dim cutoff = DateTime.UtcNow.AddMonths(-6)
+        Dim cutoff As DateTime = DateTime.UtcNow.AddMonths(-6)
         For Each path In Directory.GetFiles(logDirectory, "batch-*.log")
             If File.GetLastWriteTimeUtc(path) < cutoff Then File.Delete(path)
         Next
     End Sub
 
     Public Sub Dispose() Implements IDisposable.Dispose
-        writer.Dispose()
+        _writer.Dispose()
     End Sub
 End Class

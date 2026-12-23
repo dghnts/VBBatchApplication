@@ -22,7 +22,7 @@ Friend NotInheritable Class AppPaths
     End Sub
 
     Public Shared Function CreateDefault() As AppPaths
-        Dim localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+        Dim localAppData As String = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
         If String.IsNullOrWhiteSpace(localAppData) Then
             Throw New InvalidOperationException("ローカルアプリケーションデータの保存先を取得できません。")
         End If

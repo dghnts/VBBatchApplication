@@ -74,7 +74,7 @@ Friend NotInheritable Class ReceiptCsv
                 Next
 
                 While Not parser.EndOfData
-                    Dim lineNumber = parser.LineNumber
+                    Dim lineNumber As Long = parser.LineNumber
                     Dim fields As String()
                     Try
                         fields = parser.ReadFields()
@@ -103,7 +103,7 @@ Friend NotInheritable Class ReceiptCsv
     End Sub
 
     Public Shared Sub WriteRows(path As String, rows As IEnumerable(Of String()))
-        Dim directory = System.IO.Path.GetDirectoryName(path)
+        Dim directory As String = System.IO.Path.GetDirectoryName(path)
         If Not String.IsNullOrEmpty(directory) Then System.IO.Directory.CreateDirectory(directory)
 
         Using writer As New StreamWriter(path, False, New UTF8Encoding(True))
@@ -118,7 +118,7 @@ Friend NotInheritable Class ReceiptCsv
                                         paymentMethods As ISet(Of String),
                                         categories As ISet(Of String),
                                         seenIds As ISet(Of String)) As ReceiptRecord
-        Dim receiptId = fields(0)
+        Dim receiptId As String = fields(0)
         If Not String.IsNullOrWhiteSpace(receiptId) Then
             Dim parsedId As Guid
 
