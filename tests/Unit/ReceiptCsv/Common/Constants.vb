@@ -18,5 +18,4 @@
     ' 一時フォルダー・ファイル
     Private Const TempDirectoryPrefix As String = "ReceiptCsvTests_"
     Private Const CsvFileName As String = "test.csv"
-
 End Class

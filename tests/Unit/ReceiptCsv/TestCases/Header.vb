@@ -7,65 +7,59 @@ Public Class HeaderTests
 
     <TestMethod>
     Public Sub H02()
-
         ' テストデータの準備
         Me.CreateCsvFile(header:=Nothing)
 
         ' 実行・検証
         Me.AssertValidationError("1列目", "レシートID")
-
     End Sub
 
     <TestMethod>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法", DisplayName:="H03")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法,費目,備考", DisplayName:="H04")>
-    Public Sub H03_H04(test_header As String)
+    Public Sub H03_H04(header As String)
         ' テストデータの準備
-        Me.CreateCsvFile(header:=test_header)
+        Me.CreateCsvFile(header:=header)
 
         ' 実行・検証
         Me.AssertValidationError("CSVヘッダー", "6列")
-
     End Sub
 
     <TestMethod>
     <DataRow("レシートIE,購入日,店舗名,合計金額,支払方法,費目",
-         1, "レシートID", DisplayName:="H05-1_レシートID")>
+        1, "レシートID", DisplayName:="H05-1_レシートID")>
     <DataRow("レシートID,購入,店舗名,合計金額,支払方法,費目",
-         2, "購入日", DisplayName:="H05-2_購入日")>
+        2, "購入日", DisplayName:="H05-2_購入日")>
     <DataRow("レシートID,購入日,店舗,合計金額,支払方法,費目",
-         3, "店舗名", DisplayName:="H05-3_店舗名")>
+        3, "店舗名", DisplayName:="H05-3_店舗名")>
     <DataRow("レシートID,購入日,店舗名,合計,支払方法,費目",
-         4, "合計金額", DisplayName:="H05-4_合計金額")>
+        4, "合計金額", DisplayName:="H05-4_合計金額")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払,費目",
-         5, "支払方法", DisplayName:="H05-5_支払方法")>
+        5, "支払方法", DisplayName:="H05-5_支払方法")>
     <DataRow("レシートID,購入日,店舗名,合計金額,支払方法,費",
-         6, "費目", DisplayName:="H05-6_費目")>
+        6, "費目", DisplayName:="H05-6_費目")>
     <DataRow("レシートID,店舗名,購入日,合計金額,支払方法,費目",
-         2, "購入日", DisplayName:="H06")>
+        2, "購入日", DisplayName:="H06")>
     <DataRow("レシートID,購入日, 店舗名,合計金額,支払方法,費目",
-         3, "店舗名", DisplayName:="H07-1_先頭空白")>
+        3, "店舗名", DisplayName:="H07-1_先頭空白")>
     <DataRow("レシートID,購入日,店舗名 ,合計金額,支払方法,費目",
-         3, "店舗名", DisplayName:="H07-2_末尾空白")>
-    Public Sub H05_H07(testHeader As String,
-               columnNumber As Integer,
-               expectedHeader As String)
-
+        3, "店舗名", DisplayName:="H07-2_末尾空白")>
+    Public Sub H05_H07(
+        header As String,
+        columnNumber As Integer,
+        expectedHeader As String)
         ' テストデータの準備
-        Me.CreateCsvFile(header:=testHeader)
+        Me.CreateCsvFile(header:=header)
 
         ' 実行・検証
         Me.AssertValidationError($"{columnNumber}列目", expectedHeader)
-
     End Sub
 
     <TestMethod>
     Public Sub H08()
-
         ' テストデータの準備
         Dim header As String =
         """レシートID"",""購入日"",""店舗名"",""合計金額"",""支払方法"",""費目"""
-
         Me.CreateCsvFile(header:=header)
 
         ' 実行
@@ -74,23 +68,19 @@ Public Class HeaderTests
 
         ' 検証
         Me.AssertSingleRecord(result)
-
     End Sub
 
     <TestMethod>
     Public Sub H09()
-
         ' テストデータの準備
         Me.CreateCsvFile(header:="""" & CsvHeader)
 
         ' 実行・検証
         Me.AssertValidationError("CSVヘッダーの形式")
-
     End Sub
 
     <TestMethod>
     Public Sub H10()
-
         ' テストデータの準備
         Me.CreateCsvFile(hasDataRow:=False)
 
@@ -100,7 +90,5 @@ Public Class HeaderTests
 
         ' 検証
         Me.AssertRecordCount(result, 0)
-
     End Sub
-
 End Class

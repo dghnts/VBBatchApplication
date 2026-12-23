@@ -5,7 +5,7 @@ param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $root = Split-Path -Parent $PSScriptRoot
-$helper = Join-Path $PSScriptRoot 'CommentFormat/CommentFormat.vbproj'
+$helper = Join-Path $PSScriptRoot 'TestCodeFormatter/TestCodeFormatter.vbproj'
 
 Push-Location (Join-Path $root 'tests/Unit')
 try {
@@ -24,9 +24,9 @@ try {
     dotnet format whitespace . --folder @options --include @files
     $formatExit = $LASTEXITCODE
     dotnet run --project $helper --configuration Release -- $mode @files
-    $commentExit = $LASTEXITCODE
-    if ($formatExit -ne 0 -or $commentExit -ne 0) {
-        Write-Host "Whitespace exit: $formatExit, comments exit: $commentExit"
+    $styleExit = $LASTEXITCODE
+    if ($formatExit -ne 0 -or $styleExit -ne 0) {
+        Write-Host "Whitespace exit: $formatExit, comments and blank lines exit: $styleExit"
         if ($Check) { Write-Host 'To format locally: pwsh -File ./scripts/Format-Tests.ps1' }
         exit 1
     }

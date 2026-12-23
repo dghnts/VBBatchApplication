@@ -5,7 +5,7 @@ on:
     paths:
       - 'tests/Unit/**'
       - 'scripts/Format-Tests.ps1'
-      - 'scripts/CommentFormat/**'
+      - 'scripts/TestCodeFormatter/**'
       - '.github/workflows/test-format.yml'
   pull_request:
   workflow_dispatch:
