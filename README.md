@@ -97,6 +97,8 @@ dotnet test .\tests\Unit\UnitTests.vbproj -c Release
 
 各ケースの入力例は[テストデータ集](docs/ReceiptCsv.Read.Data.md)で確認できます。
 
+[VB unit tests](.github/workflows/unit-tests.yml) は、プルリクエストの作成・更新・再オープン時と、`src/Batch/`、`tests/Unit/`、ワークフロー自身を変更するプッシュ時に、Windows 上で上記の単体テストを実行します。GitHub の Actions 画面から手動でも実行できます。
+
 ## 単体テストの作成とコード整形
 
 テストの追加・変更時は[テストコーディング規約](docs/TEST_CODING_STYLE.md)を参照してください。テストIDの採番、入力データの作成、正常系・異常系の検証方法を実例付きでまとめています。
