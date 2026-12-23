@@ -24,15 +24,50 @@
 
 共通クラスは `Partial Public MustInherit Class ReceiptCsvTestBase` として分割する。各テストクラスはこれを継承し、クラスに `TestClass` と `TestCategory`、各テストメソッドに `TestMethod` を付ける。
 
+### 2.1 テストIDの採番
+
+テストIDは `処理識別子_分類コード連番` とする。例えば `RCRE_F01` は、`ReceiptCsv.Read` のファイル分類の1件目を表す。
+
+| 部分 | 例 | 規則 |
+|---|---|---|
+| 処理識別子 | `RCRE` | テスト対象のクラス識別子2文字とメソッド識別子2文字を順に連結する |
+| 分類コード | `F`、`DV` | テスト観点を表す半角英大文字。異なる処理で同じ分類コードを使用できる |
+| 連番 | `01` | 処理・分類ごとに01から始める2桁の数字。類似ケースを連続して採番する |
+
+固定長は処理識別子の4文字に適用する。クラス名とメソッド名をそれぞれ PascalCase の単語に分け、同じ規則で半角英大文字2文字を生成する。
+
+- 1単語の場合は先頭2文字を使う。例として `Read` は `RE`、`Run` は `RU` となる。
+- 2単語以上の場合は先頭2単語の頭文字を使う。例として `ReceiptCsv` は `RC`、`GetFileStatus` は `GF` となる。
+
+### 2.2 処理識別子一覧
+
+確定した処理識別子はこの表で一元管理する。新しいテスト対象を追加するときは、採番前に重複を確認して表に追記する。
+
+| 対象クラス | クラス識別子 | 対象メソッド | メソッド識別子 | 処理識別子 |
+|---|---|---|---|---|
+| ReceiptCsv | RC | Read | RE | RCRE |
+| ReceiptCsv | RC | WriteTemplate | WT | RCWT |
+| ReceiptCsv | RC | WriteRows | WR | RCWR |
+
+### 2.3 識別子が重複した場合
+
+1. クラス識別子はプロジェクト全体、メソッド識別子は同一クラス内で重複を確認する。処理識別子はプロジェクト全体で一意にする。
+2. 重複した場合は、クラスの責務とメソッド名が適切か確認する。異なる責務が混在していればクラス分割を検討する。採番の都合だけで本体コードを変更しない。
+3. 重複が残る場合は既存の識別子を維持し、新規対象の識別子を個別に協議する。決定した識別子と例外の理由を上の一覧に記録する。
+
+### 2.4 テストメソッド名と表示名
+
+以下の例は新しい採番規則を適用した表記である。既存の `ReceiptCsv.Read` の仕様書とコードは移行前のため、リンク先では `RCRE_` を除いたIDで参照できる。
+
 | 対象 | 規則 | 例 |
 |---|---|---|
 | ファイル、クラス、カテゴリー | ファイル名の拡張子を除いた名前をカテゴリーとし、クラス名には `Tests` を付ける | `Amount.vb`、`AmountTests`、`Amount` |
-| 単一IDのメソッド | テストIDをそのまま使う | `Public Sub E03()` |
-| 複数IDのメソッド | 連続する開始IDと終了IDをアンダースコアで結ぶ | `A02_A07` |
-| 1つのIDに入力が1つ | `DataRow` の表示名をIDにする | `A04` |
-| 1つのIDに入力が複数 | 仕様書の枝番と入力条件を組み合わせる | `A08-2_半角空白` |
+| 単一IDのメソッド | テストIDをそのまま使う | `Public Sub RCRE_E03()` |
+| 複数IDのメソッド | 同一処理・分類の連続するIDをまとめる。開始IDに続けて、終了IDの分類コードと連番をアンダースコアで結ぶ | `RCRE_A02_A07` |
+| 1つのIDに入力が1つ | `DataRow` の表示名をIDにする | `RCRE_A04` |
+| 1つのIDに入力が複数 | 仕様書の枝番と入力条件を組み合わせる | `RCRE_A08-2_半角空白` |
 
-準備・実行・検証の流れが同じで入力値や期待値だけが異なる場合は `DataRow` にまとめる。正常系と異常系で検証手順が異なる場合はメソッドを分ける。範囲に含まれないIDを挟まない。採番を変更するときは仕様書、データ、判定規則、表示名、関連文書の参照を同時に更新する。
+準備・実行・検証の流れが同じで入力値や期待値だけが異なる場合は `DataRow` にまとめる。正常系と異常系で検証手順が異なる場合はメソッドを分ける。範囲に含まれないIDを挟まない。採番を変更するときは仕様書、データ、判定規則、メソッド名、表示名、関連文書の参照を同時に更新する。
 
 ## 3. 変数・引数・アクセス修飾子
 
@@ -52,11 +87,11 @@
 
 ## 4. 正常系の書き方
 
-「テストデータの準備」「実行」「検証」を空行で区切る。次の例は [D02](ReceiptCsv.Read.Data.md#d02) のうるう日を読み込むテストである。
+「テストデータの準備」「実行」「検証」を空行で区切る。次の例は [RCRE_D02](ReceiptCsv.Read.Data.md#d02) のうるう日を読み込むテストである。
 
 ```vb
 <TestMethod>
-Public Sub D02()
+Public Sub RCRE_D02()
     ' テストデータの準備
     Dim row As String = Me.CreateCsvDataRow(purchaseDate:="2024-02-29")
     Me.CreateCsvFile(dataRow:=row)
@@ -76,7 +111,7 @@ End Sub
 | 1件 | `Me.AssertSingleRecord` に基準値と異なる期待値を名前付き引数で渡し、件数と全6項目を確認する |
 | 複数件 | `Me.AssertRecordCount` で件数を確認し、入力順に全件を `Me.AssertRecord` で照合する |
 
-例えば [R02](ReceiptCsv.Read.Data.md#r02) では、2件の順序が逆転した場合にも失敗するように検証する。
+例えば [RCRE_R02](ReceiptCsv.Read.Data.md#r02) では、2件の順序が逆転した場合にも失敗するように検証する。
 
 ```vb
 Me.AssertRecordCount(result, 2)
@@ -90,11 +125,11 @@ Me.AssertRecord(result.Records(1), storeName:="店舗B")
 
 ```vb
 <TestMethod>
-<DataRow("", DisplayName:="A08-1_空欄")>
-<DataRow(" ", DisplayName:="A08-2_半角空白")>
-<DataRow("　", DisplayName:="A08-3_全角空白")>
-<DataRow(vbTab, DisplayName:="A08-4_タブ")>
-Public Sub A08(totalAmount As String)
+<DataRow("", DisplayName:="RCRE_A08-1_空欄")>
+<DataRow(" ", DisplayName:="RCRE_A08-2_半角空白")>
+<DataRow("　", DisplayName:="RCRE_A08-3_全角空白")>
+<DataRow(vbTab, DisplayName:="RCRE_A08-4_タブ")>
+Public Sub RCRE_A08(totalAmount As String)
     ' テストデータの準備
     Dim row As String = Me.CreateCsvDataRow(totalAmount:=totalAmount)
     Me.CreateCsvFile(dataRow:=row)
@@ -106,7 +141,7 @@ End Sub
 
 - `Me.AssertValidationError` は内部で `Read` を1回実行し、例外型が `ReceiptValidationException` と一致することを確認する。呼び出し前に同じ入力を読み込まない。
 - 仕様書の検証項目を引数に渡す。データ行では行番号・項目名・理由、ヘッダーでは列番号や正しい列名などを指定する。句読点など、判定に不要な文言への依存を避ける。
-- 最初のエラーだけを通知する [E03](ReceiptCsv.Read.Data.md#e03) では、返された例外を使って後続のエラーが含まれないことも確認する。
+- 最初のエラーだけを通知する [RCRE_E03](ReceiptCsv.Read.Data.md#e03) では、返された例外を使って後続のエラーが含まれないことも確認する。
 
 ```vb
 Dim ex As ReceiptValidationException =
@@ -114,7 +149,7 @@ Dim ex As ReceiptValidationException =
 Assert.IsFalse(ex.Message.Contains("合計金額"))
 ```
 
-F08の `DecoderFallbackException` やF09の `FileNotFoundException` は、各ケースで `Assert.ThrowsExactly` を使って例外型を指定する。
+RCRE_F08の `DecoderFallbackException` やRCRE_F09の `FileNotFoundException` は、各ケースで `Assert.ThrowsExactly` を使って例外型を指定する。
 
 ## 6. テストデータと後片付け
 
@@ -123,11 +158,11 @@ F08の `DecoderFallbackException` やF09の `FileNotFoundException` は、各ケ
 - 通常の6列は `Me.CreateCsvDataRow` の名前付き引数で必要な列だけ変更する。完成した行への一括置換は別の列も変え得る。引用符は入力どおりに指定し、列数不正などの構造を試す場合は行全体を直接記述する。
 - `Me.CreateCsvFile()` は基準行を1件出力する。`dataRow:=Nothing` も同じ動作になる。ヘッダーだけなら `hasDataRow:=False`、ヘッダーなしなら `header:=Nothing` を使う。不正なバイト列は `Me.CreateBinaryFile` で書き込む。
 - `TestInitialize` で一時フォルダーと選択肢を毎回用意する。テスト間で状態を共有せず、実際の入力フォルダーやDBに依存しない。`TestCleanup` で専用フォルダーを削除し、予期しない削除失敗は記録して再送出する。
-- E08・E09では、正常終了または例外捕捉の直後にファイルの存在を確認し、削除後に消えていることを検証する。共通の後片付けより先に行う。
+- RCRE_E08・RCRE_E09では、正常終了または例外捕捉の直後にファイルの存在を確認し、削除後に消えていることを検証する。共通の後片付けより先に行う。
 
 ## 7. コメントと空行
 
-単独行のコメントは `'` の直後に半角空白を1文字置く。工程名以外のコメントには、特殊な入力や操作が必要な理由を書く。例えばS10では、改行を店舗名の一部として読み込ませるために引用符で囲むことを説明する。
+単独行のコメントは `'` の直後に半角空白を1文字置く。工程名以外のコメントには、特殊な入力や操作が必要な理由を書く。例えばRCRE_S10では、改行を店舗名の一部として読み込ませるために引用符で囲むことを説明する。
 
 | 場所 | 書式 |
 |---|---|
@@ -155,6 +190,7 @@ dotnet test tests/Unit/UnitTests.vbproj -c Release
 
 [整形スクリプト](../scripts/Format-Tests.ps1)は [EditorConfig](../tests/Unit/.editorconfig) と独自のコメント・空行ルールを適用する。[GitHub Actions](../.github/workflows/test-format.yml) の整形チェックは `-Check` を実行する。命名や検証内容はレビューで確認する。
 
+- [ ] 処理識別子が一覧と一致し、テストIDが仕様書・データ・判定規則・コードで対応している。
 - [ ] 仕様書の各入力に対応するテストが検出され、表示名が重複していない。
 - [ ] データの変更が対象列だけに反映され、空白・引用符・改行の違いを保っている。
 - [ ] 正常系では件数・順序・全項目、異常系では例外型と指定したエラー理由を検証している。
