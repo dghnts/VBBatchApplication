@@ -4,6 +4,8 @@
     <RootNamespace>VBSampleApp.Batch.Tests</RootNamespace>
     <AssemblyName>VBSampleApp.Batch.Tests</AssemblyName>
     <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

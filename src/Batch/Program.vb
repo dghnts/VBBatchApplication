@@ -9,7 +9,7 @@ Friend Module Program
     Public Function Main(args As String()) As Integer
         Try
             ' データ保存パスの初期化
-            Dim paths = AppPaths.CreateDefault()
+            Dim paths As AppPaths = AppPaths.CreateDefault()
             ' ディレクトリが存在しない場合は作成する
             paths.EnsureDirectories()
 

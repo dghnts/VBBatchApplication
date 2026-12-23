@@ -13,7 +13,7 @@ Friend NotInheritable Class MonthlyTotal
 End Class
 
 Friend NotInheritable Class ReceiptDatabase
-    Private ReadOnly connectionString As String
+    Private ReadOnly _connectionString As String
 
     Private Shared Function ReadSql(name As String) As String
         Using stream = GetType(ReceiptDatabase).Assembly.GetManifestResourceStream("Sql." & name & ".sql")
@@ -25,15 +25,15 @@ Friend NotInheritable Class ReceiptDatabase
     End Function
 
     Public Sub New()
-        connectionString = ConfigurationManager.ConnectionStrings("Receipts")?.ConnectionString
-        If String.IsNullOrWhiteSpace(connectionString) Then
+        _connectionString = ConfigurationManager.ConnectionStrings("Receipts")?.ConnectionString
+        If String.IsNullOrWhiteSpace(_connectionString) Then
             Throw New ConfigurationErrorsException("Receipts の接続文字列がありません。")
         End If
     End Sub
 
     Public Sub Initialize()
-        Dim builder As New SqlConnectionStringBuilder(connectionString)
-        Dim databaseName = builder.InitialCatalog
+        Dim builder As New SqlConnectionStringBuilder(_connectionString)
+        Dim databaseName As String = builder.InitialCatalog
         If String.IsNullOrWhiteSpace(databaseName) OrElse databaseName.Length > 128 OrElse
             {"master", "model", "msdb", "tempdb"}.Contains(databaseName, StringComparer.OrdinalIgnoreCase) Then
             Throw New ConfigurationErrorsException("専用のデータベース名を指定してください。")
@@ -88,7 +88,7 @@ Friend NotInheritable Class ReceiptDatabase
             Using command = connection.CreateCommand()
                 command.CommandText = ReadSql("GetFileStatus")
                 command.Parameters.AddWithValue("@hash", contentHash)
-                Dim value = command.ExecuteScalar()
+                Dim value As Object = command.ExecuteScalar()
                 If value Is Nothing OrElse value Is DBNull.Value Then Return Nothing
                 Return Convert.ToString(value, CultureInfo.InvariantCulture)
             End Using
@@ -118,9 +118,9 @@ Friend NotInheritable Class ReceiptDatabase
                     Return -1
                 End If
 
-                Dim saveReceipt = ReadSql("SaveReceipt")
+                Dim saveReceipt As String = ReadSql("SaveReceipt")
                 For Each record In records
-                    Dim receiptId = If(String.IsNullOrWhiteSpace(record.ReceiptId), Guid.NewGuid(), Guid.Parse(record.ReceiptId))
+                    Dim receiptId As Guid = If(String.IsNullOrWhiteSpace(record.ReceiptId), Guid.NewGuid(), Guid.Parse(record.ReceiptId))
                     Using command As New SqlCommand(saveReceipt, connection, transaction)
                         command.Parameters.AddWithValue("@id", receiptId)
                         command.Parameters.Add("@date", SqlDbType.Date).Value = record.PurchaseDate
@@ -179,7 +179,7 @@ Friend NotInheritable Class ReceiptDatabase
     End Function
 
     Private Function OpenConnection() As SqlConnection
-        Dim connection As New SqlConnection(connectionString)
+        Dim connection As New SqlConnection(_connectionString)
         Try
             connection.Open()
             Return connection
