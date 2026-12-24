@@ -62,3 +62,4 @@
 | 2026-12-23 | VbLint をビルドと CI に組み込み、型の明示と同居クラス4件のファイル分割を実施。単体テスト140件成功。行数2件・複雑度4件は改善候補。 |
 | 2026-12-24 | [全体設計](ARCHITECTURE.md)と[バッチのクラス設計書](BATCH_CLASS_DESIGN.md)を更新。Batch 直下に責務別のフォルダーを置き、SQL の配置は維持する。App と独自 Scheduler の検討は Batch 完成後に行う。 |
 | 2026-12-24 | Batch 再編案を6フォルダー・22クラス／モジュールに整理。ReceiptFile の廃止、入力ファイル操作の InputFileOperations への集約、接続と SQL 読込の SqlServerAccess への集約を設計に反映。実装と既存テスト ID の移行は未着手。 |
+| 2026-12-24 | Batch を6フォルダー、22クラス・モジュールと FileProcessStatus 列挙型に再編。読込テストの ID を RR_RE に移行。単体テスト143件と書式チェック、専用 LocalDB での結合テストに成功。 |

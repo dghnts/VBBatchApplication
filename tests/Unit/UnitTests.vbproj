@@ -10,6 +10,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Import Include="VBSampleApp.Batch.Csv" />
+    <Import Include="VBSampleApp.Batch.Models" />
     <Import Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
     <Import Include="VBSampleApp.Batch" />
     <ProjectReference Include="..\..\src\Batch\Batch.vbproj" />

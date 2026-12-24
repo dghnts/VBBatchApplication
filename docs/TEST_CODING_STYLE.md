@@ -6,9 +6,9 @@
 
 ## 1. テストを追加する前に
 
-1. [デシジョンテーブル](ReceiptCsv.Read.Decisions.md)で確認する判定規則を特定する。既存ケースと入力・操作・期待結果が同じ場合は、既存ケースに確認項目を追加できるか検討する。
-2. [テスト仕様書](ReceiptCsv.Read.Tests.md)に目的、入力条件、期待結果、検証項目を記載する。複数行の入力では、どの行で何が起きるかを明記する。
-3. [テストデータ仕様書](ReceiptCsv.Read.Data.md)に再現可能な入力例と個別の準備手順を記載する。正常時は件数、順序、各項目の値を示す。
+1. [デシジョンテーブル](ReceiptReader.Read.Decisions.md)で確認する判定規則を特定する。既存ケースと入力・操作・期待結果が同じ場合は、既存ケースに確認項目を追加できるか検討する。
+2. [テスト仕様書](ReceiptReader.Read.Tests.md)に目的、入力条件、期待結果、検証項目を記載する。複数行の入力では、どの行で何が起きるかを明記する。
+3. [テストデータ仕様書](ReceiptReader.Read.Data.md)に再現可能な入力例と個別の準備手順を記載する。正常時は件数、順序、各項目の値を示す。
 4. テストコードを追加し、仕様書のリンク、実装メソッド名、判定規則との対応を確認する。
 
 ## 2. 配置と命名
@@ -17,12 +17,12 @@
 
 | 配置例 | 役割 |
 |---|---|
-| [Common/Constants.vb](../tests/Unit/ReceiptCsv/Common/Constants.vb) | 基準値、テスト用GUID、ファイル名などの定数 |
-| [Common/Setup.vb](../tests/Unit/ReceiptCsv/Common/Setup.vb) | メンバー変数、テストごとの初期化と後片付け |
-| [Common/Helpers.vb](../tests/Unit/ReceiptCsv/Common/Helpers.vb) | データ生成と検証の共通メソッド |
-| [TestCases/Amount.vb](../tests/Unit/ReceiptCsv/TestCases/Amount.vb) | 合計金額の入力条件と期待結果 |
+| [Common/Constants.vb](../tests/Unit/ReceiptReader/Common/Constants.vb) | 基準値、テスト用GUID、ファイル名などの定数 |
+| [Common/Setup.vb](../tests/Unit/ReceiptReader/Common/Setup.vb) | メンバー変数、テストごとの初期化と後片付け |
+| [Common/Helpers.vb](../tests/Unit/ReceiptReader/Common/Helpers.vb) | データ生成と検証の共通メソッド |
+| [TestCases/Amount.vb](../tests/Unit/ReceiptReader/TestCases/Amount.vb) | 合計金額の入力条件と期待結果 |
 
-現行の読込テストでは共通クラスを `Partial Public MustInherit Class ReceiptCsvTestBase` として分割する。各テストクラスはこれを継承し、クラスに `TestClass` と `TestCategory`、各テストメソッドに `TestMethod` を付ける。
+現行の読込テストでは共通クラスを `Partial Public MustInherit Class ReceiptReaderTestBase` として分割する。各テストクラスはこれを継承し、クラスに `TestClass` と `TestCategory`、各テストメソッドに `TestMethod` を付ける。
 
 ### 2.1 テストIDの採番
 
@@ -68,7 +68,7 @@
 
 ### 2.4 テストメソッド名と表示名
 
-以下の例は新しい採番規則を適用した表記である。既存の `ReceiptCsv.Read` の仕様書とコードは移行前のため、リンク先では `RR_RE_` を除いたIDで参照できる。
+以下の例は新しい採番規則を適用した表記である。読込テストは仕様書・コードともに処理識別子 RR_RE を使用する。
 
 | 対象 | 規則 | 例 |
 |---|---|---|
@@ -98,7 +98,7 @@
 
 ## 4. 正常系の書き方
 
-「テストデータの準備」「実行」「検証」を空行で区切る。次の例は [RR_RE_D02](ReceiptCsv.Read.Data.md#d02) のうるう日を読み込むテストである。
+「テストデータの準備」「実行」「検証」を空行で区切る。次の例は [RR_RE_D02](ReceiptReader.Read.Data.md#rr_re_d02) のうるう日を読み込むテストである。
 
 ```vb
 <TestMethod>
@@ -122,7 +122,7 @@ End Sub
 | 1件 | `Me.AssertSingleRecord` に基準値と異なる期待値を名前付き引数で渡し、件数と全6項目を確認する |
 | 複数件 | `Me.AssertRecordCount` で件数を確認し、入力順に全件を `Me.AssertRecord` で照合する |
 
-例えば [RR_RE_R02](ReceiptCsv.Read.Data.md#r02) では、2件の順序が逆転した場合にも失敗するように検証する。
+例えば [RR_RE_R02](ReceiptReader.Read.Data.md#rr_re_r02) では、2件の順序が逆転した場合にも失敗するように検証する。
 
 ```vb
 Me.AssertRecordCount(result, 2)
@@ -152,7 +152,7 @@ End Sub
 
 - `Me.AssertValidationError` は内部で `Read` を1回実行し、例外型が `ReceiptValidationException` と一致することを確認する。呼び出し前に同じ入力を読み込まない。
 - 仕様書の検証項目を引数に渡す。データ行では行番号・項目名・理由、ヘッダーでは列番号や正しい列名などを指定する。句読点など、判定に不要な文言への依存を避ける。
-- 最初のエラーだけを通知する [RR_RE_E03](ReceiptCsv.Read.Data.md#e03) では、返された例外を使って後続のエラーが含まれないことも確認する。
+- 最初のエラーだけを通知する [RR_RE_E03](ReceiptReader.Read.Data.md#rr_re_e03) では、返された例外を使って後続のエラーが含まれないことも確認する。
 
 ```vb
 Dim ex As ReceiptValidationException =

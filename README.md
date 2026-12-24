@@ -9,7 +9,7 @@ VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソ�
 - コーディング規約は[本体コード](docs/CODING_STYLE.md)、[入力検証](docs/INPUT_VALIDATION.md)、[単体テスト](docs/TEST_CODING_STYLE.md)を参照してください。
 - `docs` に[全体設計](docs/ARCHITECTURE.md)、[バッチのクラス設計書](docs/BATCH_CLASS_DESIGN.md)、[作業計画書（要件・残作業）](docs/BATCH_EUC_WORK_PLAN.md)、[作業ログ（変更履歴・テスト結果）](docs/WORK_LOG.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
 
-Batch の再編は設計段階です。移行後は `src/Batch` 直下に `Models`、`Services`、`DataAccess`、`Csv`、`Infrastructure`、`Sql` の6フォルダーを置きます。現行コードと移行先の対応は[クラス設計書](docs/BATCH_CLASS_DESIGN.md)で確認できます。
+バッチは `src/Batch` 直下に `Models`、`Services`、`DataAccess`、`Csv`、`Infrastructure`、`Sql` の6フォルダーを置いています。現行コードと移行先の対応は[クラス設計書](docs/BATCH_CLASS_DESIGN.md)で確認できます。
 
 App のジョブ管理画面への変更と独自の Scheduler の検討は Batch 完成後に行います。
 
@@ -90,7 +90,7 @@ UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
 
 ヘッダーのみのCSVと0円のレシートも有効です。購入日は処理日当日まで、店舗名は1～100文字で入力してください。店舗名の前後の半角・全角スペースと改行は使用できません。途中のスペースは保持されます。訂正用IDは前後に空白のないハイフン付き36文字のGUIDとし、全桁ゼロや同一CSV内の重複は不可です。英字の大小は区別しません。
 
-空白文字だけのIDは暫定的に空欄として扱います。[読込条件](docs/BATCH_EUC_WORK_PLAN.md)・[単体テスト仕様書](docs/ReceiptCsv.Read.Tests.md)・[デシジョンテーブル](docs/ReceiptCsv.Read.Decisions.md)を参照してください。
+空白文字だけのIDは暫定的に空欄として扱います。[読込条件](docs/BATCH_EUC_WORK_PLAN.md)・[単体テスト仕様書](docs/ReceiptReader.Read.Tests.md)・[デシジョンテーブル](docs/ReceiptReader.Read.Decisions.md)を参照してください。
 
 ## 単体テストの実行
 
@@ -100,9 +100,17 @@ UTF-8 BOM付きCSVを使用します。ヘッダーは次の6列です。
 dotnet test .\tests\Unit\UnitTests.vbproj -c Release
 ```
 
-各ケースの入力例は[テストデータ集](docs/ReceiptCsv.Read.Data.md)で確認できます。
+レシート読込の各ケースの入力例は[テストデータ集](docs/ReceiptReader.Read.Data.md)で確認できます。
 
 [VB unit tests](.github/workflows/unit-tests.yml) は、プルリクエストの作成・更新・再オープン時と、`src/Batch/`、`tests/Unit/`、ワークフロー自身を変更するプッシュ時に、Windows 上で上記の単体テストを実行します。GitHub の Actions 画面から手動でも実行できます。
+
+## バッチの結合テスト
+
+Windows で PowerShell 7、.NET SDK、SQL Server LocalDB（MSSQLLocalDB）、sqlcmd が使える状態で、リポジトリのルートから次を実行します。
+
+    pwsh -File ./tests/Integration/Test-Batch.ps1
+
+一時コピーの保存先をテスト用に変更してビルドし、専用 DB を作成します。DB 設定なしのコマンド、取込と訂正、重複防止、障害時のロールバック、移動の再試行、並行実行、集計ファイルの保護を確認します。終了時に専用 DB と一時フォルダーを削除します。
 
 ## 単体テストの作成とコード整形
 
