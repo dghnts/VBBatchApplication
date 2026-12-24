@@ -7,16 +7,11 @@ Imports System.Data
 Imports System.IO
 Imports Microsoft.Data.SqlClient
 
-Friend NotInheritable Class MonthlyTotal
-    Public Property Month As String
-    Public Property Amount As Long
-End Class
-
 Friend NotInheritable Class ReceiptDatabase
     Private ReadOnly _connectionString As String
 
     Private Shared Function ReadSql(name As String) As String
-        Using stream = GetType(ReceiptDatabase).Assembly.GetManifestResourceStream("Sql." & name & ".sql")
+        Using stream As Stream = GetType(ReceiptDatabase).Assembly.GetManifestResourceStream("Sql." & name & ".sql")
             If stream Is Nothing Then Throw New InvalidOperationException("SQLが見つかりません: " & name)
             Using reader As New StreamReader(stream)
                 Return reader.ReadToEnd()
@@ -42,15 +37,15 @@ Friend NotInheritable Class ReceiptDatabase
         builder.InitialCatalog = "master"
         Using master As New SqlConnection(builder.ConnectionString)
             master.Open()
-            Using command = master.CreateCommand()
+            Using command As SqlCommand = master.CreateCommand()
                 command.CommandText = ReadSql("CreateDatabase")
                 command.Parameters.AddWithValue("@database", databaseName)
                 command.ExecuteNonQuery()
             End Using
         End Using
 
-        Using connection = OpenConnection()
-            Using command = connection.CreateCommand()
+        Using connection As SqlConnection = OpenConnection()
+            Using command As SqlCommand = connection.CreateCommand()
                 command.CommandText = ReadSql("Initialize")
                 command.ExecuteNonQuery()
                 command.CommandText = ReadSql("SeedOption")
@@ -61,11 +56,11 @@ Friend NotInheritable Class ReceiptDatabase
 
     Public Function GetOptions(optionType As String) As HashSet(Of String)
         Dim values As New HashSet(Of String)(StringComparer.Ordinal)
-        Using connection = OpenConnection()
-            Using command = connection.CreateCommand()
+        Using connection As SqlConnection = OpenConnection()
+            Using command As SqlCommand = connection.CreateCommand()
                 command.CommandText = ReadSql("GetOptions")
                 command.Parameters.AddWithValue("@type", optionType)
-                Using reader = command.ExecuteReader()
+                Using reader As SqlDataReader = command.ExecuteReader()
                     While reader.Read()
                         values.Add(reader.GetString(0))
                     End While
@@ -84,8 +79,8 @@ Friend NotInheritable Class ReceiptDatabase
     End Function
 
     Public Function GetFileStatus(contentHash As String) As String
-        Using connection = OpenConnection()
-            Using command = connection.CreateCommand()
+        Using connection As SqlConnection = OpenConnection()
+            Using command As SqlCommand = connection.CreateCommand()
                 command.CommandText = ReadSql("GetFileStatus")
                 command.Parameters.AddWithValue("@hash", contentHash)
                 Dim value As Object = command.ExecuteScalar()
@@ -99,8 +94,8 @@ Friend NotInheritable Class ReceiptDatabase
                                 fileName As String,
                                 status As String,
                                 message As String)
-        Using connection = OpenConnection()
-            Using transaction = connection.BeginTransaction()
+        Using connection As SqlConnection = OpenConnection()
+            Using transaction As SqlTransaction = connection.BeginTransaction()
                 SaveStatus(transaction, contentHash, fileName, status, message)
                 transaction.Commit()
             End Using
@@ -110,8 +105,8 @@ Friend NotInheritable Class ReceiptDatabase
     Public Function ImportFile(contentHash As String,
                                fileName As String,
                                records As IReadOnlyList(Of ReceiptRecord)) As Integer
-        Using connection = OpenConnection()
-            Using transaction = connection.BeginTransaction()
+        Using connection As SqlConnection = OpenConnection()
+            Using transaction As SqlTransaction = connection.BeginTransaction()
                 ' 取込履歴はレシートと同じトランザクションで確定する。
                 If Not SaveStatus(transaction, contentHash, fileName, "Imported", String.Empty) Then
                     transaction.Rollback()
@@ -140,10 +135,10 @@ Friend NotInheritable Class ReceiptDatabase
 
     Public Function GetMonthlyTotals() As List(Of MonthlyTotal)
         Dim totals As New List(Of MonthlyTotal)()
-        Using connection = OpenConnection()
-            Using command = connection.CreateCommand()
+        Using connection As SqlConnection = OpenConnection()
+            Using command As SqlCommand = connection.CreateCommand()
                 command.CommandText = ReadSql("MonthlyTotals")
-                Using reader = command.ExecuteReader()
+                Using reader As SqlDataReader = command.ExecuteReader()
                     While reader.Read()
                         totals.Add(New MonthlyTotal With {
                             .Month = reader.GetString(0),
@@ -158,10 +153,10 @@ Friend NotInheritable Class ReceiptDatabase
 
     Public Function GetReceiptsForExport() As List(Of ReceiptRecord)
         Dim rows As New List(Of ReceiptRecord)()
-        Using connection = OpenConnection()
-            Using command = connection.CreateCommand()
+        Using connection As SqlConnection = OpenConnection()
+            Using command As SqlCommand = connection.CreateCommand()
                 command.CommandText = ReadSql("ExportReceipts")
-                Using reader = command.ExecuteReader()
+                Using reader As SqlDataReader = command.ExecuteReader()
                     While reader.Read()
                         rows.Add(New ReceiptRecord With {
                             .ReceiptId = reader.GetGuid(0).ToString("D"),

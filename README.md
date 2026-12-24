@@ -7,7 +7,9 @@ VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソ�
 - `src/App` は画面アプリ、`src/Batch` はレシート取込バッチです。
 - `tests/Unit` は単体テスト、`tests/Integration` は結合テストの配置先です。
 - コーディング規約は[本体コード](docs/CODING_STYLE.md)、[入力検証](docs/INPUT_VALIDATION.md)、[単体テスト](docs/TEST_CODING_STYLE.md)を参照してください。
-- `docs` に[バッチのクラス設計書](docs/BATCH_CLASS_DESIGN.md)、[作業計画書（要件・残作業）](docs/BATCH_EUC_WORK_PLAN.md)、[作業ログ（変更履歴・テスト結果）](docs/WORK_LOG.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
+- `docs` に[全体設計](docs/ARCHITECTURE.md)、[バッチのクラス設計書](docs/BATCH_CLASS_DESIGN.md)、[作業計画書（要件・残作業）](docs/BATCH_EUC_WORK_PLAN.md)、[作業ログ（変更履歴・テスト結果）](docs/WORK_LOG.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
+
+現在は Batch 内のクラスを責務ごとに整理する段階です。設計書の配置は移行後の構成です。App のジョブ管理画面への変更と独自の Scheduler の検討は Batch 完成後に行います。
 
 ## 必要な環境
 
@@ -124,3 +126,14 @@ pwsh -File ./scripts/Format-Tests.ps1 -Check
 独自の空行ルールはスクリプトと CI で適用します。Visual Studio の保存時クリーンアップではこのスクリプトは起動しません。
 
 [GitHub Actions](.github/workflows/test-format.yml) ではプルリクエストと対象ファイルのプッシュ時に `-Check` を実行します。違反や実行エラーがあれば終了コードが非ゼロになります。指摘された場合は手元で整形し、差分を確認してください。
+
+## VB リンター
+
+.NET SDK 10 以降を使用します。Visual Studio のビルドまたはリビルドで [VbLint](docs/CODING_STYLE.md#68-vblint-の検査範囲) が実行されます。エラーはビルドを停止し、警告は改善候補として表示されます。リポジトリのルートで以下を実行すると、バッチとテストの検査、単体テスト、リンター自体の動作確認ができます。
+
+```powershell
+dotnet test tests/Unit/UnitTests.vbproj -c Release
+pwsh -File scripts/Test-VbLint.ps1
+```
+
+画面アプリは Visual Studio の開発者 PowerShell で `msbuild src/App/App.vbproj /t:Rebuild /p:Configuration=Release` を実行します。

@@ -166,7 +166,7 @@ Friend NotInheritable Class BatchRunner
 
     Private Shared Function ComputeSha256(path As String) As String
         Using stream As New FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
-            Using sha = SHA256.Create()
+            Using sha As SHA256 = SHA256.Create()
                 Return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", String.Empty).ToLowerInvariant()
             End Using
         End Using

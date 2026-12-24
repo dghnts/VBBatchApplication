@@ -1,6 +1,24 @@
 # レシート取込バッチのクラス設計書
 
-対象は [src/Batch](../src/Batch)。以下は分割後の設計であり、現行コードの配置とは異なる。画面アプリの変更は対象外とする。業務要件は[作業計画書](BATCH_EUC_WORK_PLAN.md)、命名と依存関係の原則は[本体規約](CODING_STYLE.md)に従う。
+対象は [src/Batch](../src/Batch)。以下は分割後の設計であり、現行コードの配置とは異なる。App と Scheduler の検討はバッチ完成後に行う。業務要件は[作業計画書](BATCH_EUC_WORK_PLAN.md)、命名と依存関係の原則は[本体規約](CODING_STYLE.md)に従う。
+
+## 設計方針
+
+[Batch.vbproj](../src/Batch/Batch.vbproj) の直下に責務ごとのフォルダーを置く。Batch は単独でビルド・実行できる構成を維持する。プロジェクト間の関係と保留事項は[全体設計](ARCHITECTURE.md)を参照する。
+
+| 配置 | 判断基準 |
+|---|---|
+| Models | CSV と DB の間で受け渡すレシートや月別集計のデータ |
+| Validators | 項目の検証と型変換。基準日や選択肢は引数で受け取る |
+| Exceptions | 入力不備を呼び出し側へ通知する例外型 |
+| Database | DB の初期化、接続の生成、埋め込み SQL の読込 |
+| Repositories | SQL の実行、DB の行とモデルの変換 |
+| Sql | SQL Server で実行する SQL ファイル |
+| Csv | 入出力の列定義、CSV の構文、行番号、ファイル内の重複、出力書式 |
+| Services | CSV・DB・ファイル操作を組み合わせ、実行順と失敗時の対応を決める |
+| Infrastructure | パス、ハッシュ、ファイル移動・置換、ログの具体的な操作 |
+
+Models は他の業務フォルダーに依存せず、Validators はファイルや DB に直接アクセスしない。Csv と Repositories は Models の型を使い、互いを呼び出さない。両者の連携は Program または Services が担う。例えば訂正用出力では、Program が ReceiptRepository から取得した明細を ReceiptWriter に渡す。依存方向はコードレビューで確認する。
 
 ## 1. 現行処理の移行先
 
@@ -11,6 +29,9 @@
 | ReceiptCsv.WriteTemplate、Program.ExportCorrections の行生成 | ReceiptWriter |
 | ReceiptCsv.WriteRows、Escape | CsvWriter |
 | ReceiptDatabase.Initialize、OpenConnection、ReadSql | DatabaseInitializer、SqlConnectionFactory、SqlResourceReader |
+| ReceiptDatabase.GetOptions、GetAllOptions | OptionRepository |
+| ReceiptDatabase.GetFileStatus、RecordFileStatus、SaveStatus | ImportHistoryRepository が履歴を照会・更新し、単独記録と取込中の更新でトランザクションの所有者を分ける |
+| ReceiptDatabase.GetMonthlyTotals、GetReceiptsForExport | ReceiptRepository が購入月別集計と訂正用明細を取得する |
 | ReceiptDatabase.ImportFile | ReceiptImportService がトランザクションを制御し、履歴と明細を各Repositoryに渡す |
 | BatchRunner.Run のファイル単位の処理 | ReceiptFileService |
 | BatchRunner.ComputeSha256、MoveToProcessed | FileHashCalculator、ProcessedFileManager |
@@ -20,7 +41,7 @@
 
 表の配置は `src/Batch` からの相対パス。クラスごとに同名の `.vb` ファイルを作成する。ルート名前空間は `VBSampleApp.Batch`。例えば `Csv/Receipt/ReceiptReader.vb` は `Namespace Csv.Receipt` を宣言し、完全修飾名は `VBSampleApp.Batch.Csv.Receipt.ReceiptReader` となる。
 
-### 実行制御と業務処理
+### 実行制御と取込手順
 
 | 配置 | クラス | 責務 |
 |---|---|---|
@@ -29,7 +50,7 @@
 | Services | ReceiptFileService | 1ファイルの履歴照会、読込、登録依頼、移動、エラー記録、処理結果の返却 |
 | Services | ReceiptImportService | 取込履歴とレシート更新のトランザクション管理 |
 
-### データとCSV
+### モデル・入力検証・CSV
 
 | 配置 | クラス | 責務 |
 |---|---|---|
@@ -42,9 +63,11 @@
 | Csv/Common | CsvWriter | WriteRows で渡された行を順に出力。UTF-8 BOM、カンマ区切り、引用符のエスケープ、行末改行を担当 |
 | Csv/MonthlySummary | MonthlySummaryWriter | 月別集計結果から「対象月」「支出合計」の2列を生成し、共通の出力処理を呼ぶ |
 | Validators | ReceiptValidator | IDの正規化、購入日・店舗名・合計金額・支払方法・費目の検証と型変換 |
-| Exceptions | ReceiptValidationException | 行番号や項目名を含む入力不備の通知 |
+| Exceptions | ReceiptValidationException | ReceiptReader が項目の検証結果に行番号と項目名を添えて入力不備を通知する |
 
-### DBと外部入出力
+検証は ID と残りの項目に分ける。ReceiptValidator は空欄の ID と正規化した ID を区別し、ReceiptReader が重複を確認した後で残りの項目を検証する。基準日と有効な支払方法・費目は呼び出し側から渡す。ReceiptValidator は検証に失敗した項目と理由を返し、CSV の行番号やファイル名を扱わない。
+
+### データベースと外部入出力
 
 | 配置 | クラス | 責務 |
 |---|---|---|
@@ -59,6 +82,12 @@
 | Infrastructure | ProcessedFileManager | 処理済みフォルダーへの移動と同名衝突への対応 |
 | Infrastructure | AtomicFileWriter | 一時パスの準備、書き込み成功後の移動・置換、残った一時ファイルの削除 |
 | Infrastructure | BatchLogger | ログの書式、出力、保存期間管理、リソース解放 |
+
+### SQL と接続の管理
+
+- SQL ファイルは現行の [Sql](../src/Batch/Sql) に置く。Batch.vbproj の埋め込み対象 `Sql\*.sql` と論理名 `Sql.%(Filename)%(Extension)` を維持する。SqlResourceReader は自身のアセンブリから取得する。
+- 接続設定 `Receipts` は DB を使うコマンドでのみ読み込む。Program が接続設定を SqlConnectionFactory に渡し、DatabaseInitializer が初期化用の接続と対象 DB への接続を使い分ける。
+- 単独の照会・履歴記録は Repository が接続を開いて解放する。取込中は ReceiptImportService が接続とトランザクションを所有し、Repository は渡された接続を閉じず、確定も行わない。
 
 ## 3. 処理の流れと失敗時の扱い
 
@@ -77,6 +106,8 @@
 4. ReceiptImportService は接続とトランザクションを開始し、同じ接続・トランザクションを両Repositoryに渡す。履歴更新時にも取込済みか確認する。競合で登録済みなら更新を取り消し、再登録を省略する。
 5. 新規IDの発行または既存IDによる訂正を行い、履歴と全明細を一括で確定する。確定前の失敗はロールバックする。各Repositoryが個別に確定することは避ける。
 6. 確定後にファイルを移動する。移動失敗時も取込済み履歴を保持し、次回は再登録せず移動を再試行する。
+
+検証中または登録確定前のシステム障害では、進行中のトランザクションがあればロールバックし、別のトランザクションで `SystemFailure` の記録を試みる。履歴記録にも失敗した場合は元の障害と記録失敗をログに残す。確定後の移動失敗で `Imported` を上書きしない。
 
 ### バッチ全体の判定
 
@@ -106,8 +137,20 @@ Program で必要な実装を組み立て、コンストラクターから渡す
 
 実際のロールバックと同時取込時の整合性はDBを使った結合テストで確認する。CSVとファイル操作はテスト専用ディレクトリで検証する。
 
-## 5. 移行と未決定事項
+## 5. 移行手順
 
-- 分割前の読込テストを回帰確認に使う。既存のテストIDは[テスト規約](TEST_CODING_STYLE.md)に従い、仕様書・データ・判定規則・コードを同時に移行する。
-- DB登録結果を表す `Models/ImportResult.vb` の詳細と `FileProcessStatus` の配置は実装前に決める。0件の正常取込と取込済みの省略は区別する。
+| 順序 | 変更内容 | 確認項目 |
+|---|---|---|
+| 1 | ReceiptRecord、MonthlyTotal を Models に移し、参照側の Imports を更新する | Batch のビルド、既存の読込テスト、フォルダーと名前空間の一致 |
+| 2 | ReceiptCsv を Csv/Receipt の ReceiptReader と Validators の ReceiptValidator に分け、ReceiptValidationException を Exceptions に移す | 最初に通知するエラー、ID の重複判定順、日付境界、行番号、部分結果を返さないこと |
+| 3 | 列定義と出力処理を分ける | テンプレートと訂正用 CSV の列順、引用符、BOM、既存ファイルの扱い |
+| 4 | ReceiptDatabase の初期化・接続・SQL 読込を Database に、照会・更新を Repositories に分け、Services に ReceiptImportService を抽出する | 全 SQL の読込、初期化、登録・訂正、競合、ロールバック、集計結果 |
+| 5 | ReceiptFileService と Infrastructure を分け、BatchRunner と Program を整理する | 移動失敗後の再実行、後続ファイルの継続・中断、集計出力、終了コード |
+
+各段階でビルド、リンター、[既存の読込テスト](ReceiptCsv.Read.Tests.md)を実行する。移行中は必要に応じて既存の ReceiptCsv.Read から新しい処理を呼び出し、テストの移行後に旧入口を削除する。DB 初期化順の変更は配置変更と分けて検証する。
+
+## 6. 未決定事項と移行時の注意
+
+- 既存のテストIDは[テスト規約](TEST_CODING_STYLE.md)に従い、仕様書・データ・判定規則・コードを同時に移行する。
+- DB登録結果を表す `ImportResult` の詳細と、`ImportResult`・`FileProcessStatus` の配置は実装前に決める。0件の正常取込と取込済みの省略は区別する。
 - CSV出力仕様は「出力データが0行の場合」から確認を再開する。テンプレート・訂正用CSVへの AtomicFileWriter 適用範囲もその際に決める。

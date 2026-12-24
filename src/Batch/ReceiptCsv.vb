@@ -5,34 +5,6 @@ Imports System.IO
 Imports System.Text
 Imports Microsoft.VisualBasic.FileIO
 
-
-Friend NotInheritable Class ReceiptRecord
-    Public Property ReceiptId As String
-    Public Property PurchaseDate As DateTime
-    Public Property StoreName As String
-    Public Property TotalAmount As Long
-    Public Property PaymentMethod As String
-    Public Property Category As String
-End Class
-
-Friend NotInheritable Class ReceiptFile
-    Public ReadOnly Property Records As IReadOnlyList(Of ReceiptRecord)
-
-    Public Sub New(records As IReadOnlyList(Of ReceiptRecord))
-        Me.Records = records
-    End Sub
-
-End Class
-
-Friend NotInheritable Class ReceiptValidationException
-    Inherits Exception
-
-    Public Sub New(message As String)
-        MyBase.New(message)
-    End Sub
-
-End Class
-
 Friend NotInheritable Class ReceiptCsv
 
     Private Shared ReadOnly ExpectedHeaders As String() = {
