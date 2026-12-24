@@ -2,6 +2,10 @@
 
 2026-12-22 ｜ 対象 [ReceiptCsv.vb](../src/Batch/ReceiptCsv.vb) ｜ [テストデータ](ReceiptCsv.Read.Data.md) ｜ [業務仕様](BATCH_EUC_WORK_PLAN.md) ｜ [デシジョンテーブル](ReceiptCsv.Read.Decisions.md)
 
+## 再編時の扱い
+
+この仕様書は現行の `ReceiptCsv.Read` を対象とする。[クラス再編](BATCH_CLASS_DESIGN.md)で `ReceiptReader.Read` へ移行するときは、現行の `ReceiptFile.Records` に対する検証を戻り値の一覧に直接適用する。正常な0件は空の一覧とし、入力不備では部分結果を返さない。移行時に[テスト規約](TEST_CODING_STYLE.md)に従って仕様書、データ、判定規則、コードの ID を合わせる。
+
 ## この仕様書の使い方
 
 CSVを読み込んだときに、どのレコードが返るか、不正な入力をどの段階で検出するか、読込後にファイルを削除できるかを確認する。DB登録、ログ、後続ファイル制御、CSV出力は対象外。

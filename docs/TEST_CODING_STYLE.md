@@ -51,6 +51,12 @@
 | CsvWriter | CW | WriteRows | WR | CW_WR |
 | ReceiptRepository | RR | GetMonthlyTotals | GM | RR_GM |
 | ReceiptRepository | RR | GetReceiptsForExport | GR | RR_GR |
+| InputFileOperations | IF | GetInputFiles | GI | IF_GI |
+| InputFileOperations | IF | ComputeSha256 | CS | IF_CS |
+| InputFileOperations | IF | MoveToProcessed | MT | IF_MT |
+| SqlServerAccess | SS | OpenConnection | OC | SS_OC |
+| SqlServerAccess | SS | OpenMasterConnection | OM | SS_OM |
+| SqlServerAccess | SS | ReadSql | RS | SS_RS |
 | BatchRunner | BR | Run | RU | BR_RU |
 | Program | PR | Main | MA | PR_MA |
 
@@ -102,7 +108,7 @@ Public Sub RR_RE_D02()
     Me.CreateCsvFile(dataRow:=row)
 
     ' 実行
-    Dim result As ReceiptFile =
+    Dim result As IReadOnlyList(Of ReceiptRecord) =
         ReceiptReader.Read(_csvFilePath, _paymentMethods, _categories)
 
     ' 検証
@@ -112,7 +118,7 @@ End Sub
 
 | 期待件数 | 検証方法 |
 |---|---|
-| 0件 | `Me.AssertRecordCount(result, 0)` で戻り値とコレクションの存在、件数を確認する |
+| 0件 | `Me.AssertRecordCount(result, 0)` で戻り値が `Nothing` ではなく空の一覧であることを確認する |
 | 1件 | `Me.AssertSingleRecord` に基準値と異なる期待値を名前付き引数で渡し、件数と全6項目を確認する |
 | 複数件 | `Me.AssertRecordCount` で件数を確認し、入力順に全件を `Me.AssertRecord` で照合する |
 
@@ -120,8 +126,8 @@ End Sub
 
 ```vb
 Me.AssertRecordCount(result, 2)
-Me.AssertRecord(result.Records(0), storeName:="店舗A")
-Me.AssertRecord(result.Records(1), storeName:="店舗B")
+Me.AssertRecord(result(0), storeName:="店舗A")
+Me.AssertRecord(result(1), storeName:="店舗B")
 ```
 
 ## 5. 異常系の書き方

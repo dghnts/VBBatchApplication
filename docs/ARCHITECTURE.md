@@ -21,19 +21,20 @@ Core・Data の独立プロジェクトや中間フォルダーは設けない�
 | src/Batch からの相対位置 | 担当 |
 |---|---|
 | 直下の Program、BatchRunner | 引数、依存する実装の組み立て、バッチ全体の進行と終了コード |
-| Services | ファイル単位の処理と取込トランザクションの制御 |
-| Models、Validators、Exceptions | レシートと集計結果の型、項目検証、入力不備の通知 |
-| Csv | レシートの読込、テンプレート・訂正用・月別集計 CSV の出力 |
-| Database、Repositories、Sql | 接続と初期化、照会・更新、埋め込み SQL |
-| Infrastructure | パス、ファイル操作、ハッシュ計算、ログ |
+| Services | 項目の検証・型変換、ファイル単位の処理、取込トランザクションの制御 |
+| Models | レシートと集計結果の型 |
+| Csv | レシートの読込、入力不備の通知、テンプレート・訂正用・月別集計 CSV の出力 |
+| DataAccess | SqlServerAccess が接続と SQL 読込、DatabaseInitializer が初期化、3つの Repository が照会・更新を担当する |
+| Sql | 実行ファイルに埋め込む SQL ファイルを現行の場所に保持する |
+| Infrastructure | InputFileOperations による入力ファイルの列挙・並べ替え、ハッシュ計算、移動。ほかにパス管理、出力ファイルの置換、ログ |
 
-Csv と Repositories は Models を介してデータを受け渡す。両者の呼び出し順は Program または Services が決める。Validators には基準日と選択肢を渡し、ファイルや DB に接続せずに検証できるようにする。
+ReceiptReader.Read は検証済みの明細を入力順に `IReadOnlyList(Of ReceiptRecord)` で返す。ReceiptFileService がこの一覧を ReceiptImportService に渡す。Csv と DataAccess は互いを呼び出さない。Services の ReceiptValidator には基準日と選択肢を渡し、ファイルや DB に接続せずに検証できるようにする。
 
 ## 3. 再編後の取込と再実行
 
 1. Batch が内容ハッシュで履歴を照会する。取込済みなら DB への再登録を省略し、ファイル移動を再試行する。
 2. 読込対象なら OptionRepository から選択肢を取得し、ReceiptReader と ReceiptValidator で検証する。入力不備は履歴に記録し、入力ファイルを残す。履歴の記録失敗はシステム障害として扱う。
-3. `ReceiptImportService` が SqlConnectionFactory を通じて接続を開き、1ファイル分のトランザクションを開始する。履歴と明細の両 Repository に同じ接続とトランザクションを渡す。
+3. `ReceiptImportService` が `SqlServerAccess.OpenConnection` で接続を開き、1ファイル分のトランザクションを開始する。履歴と明細の両 Repository に同じ接続とトランザクションを渡す。
 4. 履歴更新時に取込済みか再確認する。競合時は更新を取り消し、二重登録を防ぐ。新規明細には ID を発行し、訂正明細は既存の ID を保持する。
 5. 履歴と全明細の更新が成功した時点で一括確定する。確定前の失敗はロールバックする。各 Repository は個別に確定しない。
 6. 確定後に Batch がファイルを移動する。移動失敗時も取込済み履歴を保持し、次回実行で手順1から再開する。
