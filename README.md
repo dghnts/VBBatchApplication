@@ -9,7 +9,9 @@ VB.NET の Windows Forms アプリと、レシートCSVを取り込むコンソ�
 - コーディング規約は[本体コード](docs/CODING_STYLE.md)、[入力検証](docs/INPUT_VALIDATION.md)、[単体テスト](docs/TEST_CODING_STYLE.md)を参照してください。
 - `docs` に[全体設計](docs/ARCHITECTURE.md)、[バッチのクラス設計書](docs/BATCH_CLASS_DESIGN.md)、[作業計画書（要件・残作業）](docs/BATCH_EUC_WORK_PLAN.md)、[作業ログ（変更履歴・テスト結果）](docs/WORK_LOG.md)、[画面アプリ用のサンプルCSV](docs/sample-card-statement.csv)があります。
 
-現在は Batch 内のクラスを責務ごとに整理する段階です。設計書の配置は移行後の構成です。App のジョブ管理画面への変更と独自の Scheduler の検討は Batch 完成後に行います。
+Batch の再編は設計段階です。移行後は `src/Batch` 直下に `Models`、`Services`、`DataAccess`、`Csv`、`Infrastructure`、`Sql` の6フォルダーを置きます。現行コードと移行先の対応は[クラス設計書](docs/BATCH_CLASS_DESIGN.md)で確認できます。
+
+App のジョブ管理画面への変更と独自の Scheduler の検討は Batch 完成後に行います。
 
 ## 必要な環境
 
