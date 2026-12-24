@@ -180,7 +180,7 @@ Errorが検出された場合はワークフローを失敗させる。Warning�
 | VB101 | Option Strict と Option Explicit の有効化 |
 | VB102、VB103 | 本体の名前空間と配置、型名とファイル名の一致。Partial はファイル名を問わず、テストはファイル名に Tests を付ける |
 | VB104、VB105、VB106 | 型の明示、アクセス修飾子、名前の先頭と使用文字 |
-| VB107 | TestMethod のID形式・範囲・重複と DataRow の表示名。ReceiptCsv 配下は移行前の短いIDも許容 |
+| VB107 | TestMethod のID形式・範囲・重複と DataRow の表示名 |
 | VB201〜VB205 | 順にメソッド行数、型の合計行数、引数数、ネスト、循環的複雑度 |
 
 行数は宣言と終了行を含む構文トークンのある行を数える。複雑度は1から開始し、If、ElseIf、各ループ、Case（Case Else を除く）、Catch、AndAlso、OrElse、三項 If ごとに1加算する。

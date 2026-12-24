@@ -1,6 +1,6 @@
 # レシート取込バッチのクラス設計書
 
-対象は [src/Batch](../src/Batch)。以下は分割後の設計であり、現行コードの配置とは異なる。App と Scheduler の検討はバッチ完成後に行う。業務要件は[作業計画書](BATCH_EUC_WORK_PLAN.md)、命名と依存関係の原則は[本体規約](CODING_STYLE.md)に従う。
+対象は [src/Batch](../src/Batch)。以下は再編後の実装に対応する。App と Scheduler の検討はバッチ完成後に行う。業務要件は[作業計画書](BATCH_EUC_WORK_PLAN.md)、命名と依存関係の原則は[本体規約](CODING_STYLE.md)に従う。
 
 ## 設計方針
 
@@ -17,9 +17,9 @@
 
 Models は他の業務フォルダーに依存せず、Services の ReceiptValidator はファイルや DB に直接アクセスしない。Csv と DataAccess は Models の型を使い、互いを呼び出さない。両者の連携は Program または Services が担う。例えば訂正用出力では、Program が ReceiptRepository から取得した明細を ReceiptWriter に渡す。依存方向はコードレビューで確認する。
 
-## 1. 現行処理の移行先
+## 1. 再編前の処理と移行先
 
-| 現行の処理 | 分割後の担当 |
+| 再編前の処理 | 分割後の担当 |
 |---|---|
 | ReceiptCsv.Read、ParseRecord | ReceiptReader が行を解析し、ReceiptValidator が項目を検証・変換する |
 | ReceiptCsv.ExpectedHeaders、Program.ExportCorrections のヘッダー | ReceiptSchema に集約し、読込・テンプレート・訂正用出力で共有する |
@@ -153,7 +153,7 @@ Program で必要な実装を組み立て、コンストラクターから渡す
 
 実際のロールバックと同時取込時の整合性はDBを使った結合テストで確認する。CSVとファイル操作はテスト専用ディレクトリで検証する。InputFileOperations は対象ファイルの抽出と順序、同一内容でのハッシュ一致、同名ファイル移動時の既存データ保持を確認する。
 
-## 5. 移行手順
+## 5. 移行手順（実施済み）
 
 | 順序 | 変更内容 | 確認項目 |
 |---|---|---|
@@ -165,10 +165,10 @@ Program で必要な実装を組み立て、コンストラクターから渡す
 
 手順2では、BatchRunner と読込テスト、共通の検証メソッドを同じ変更で一覧型に切り替える。`result.Records.Count` は `result.Count`、`result.Records(i)` は `result(i)` に変更する。旧入口を残す場合も戻り値を揃え、参照がなくなった時点で `ReceiptFile.vb` を削除する。0件・1件・複数件の件数、入力順、全項目の検証を維持する。
 
-各段階でビルド、リンター、[既存の読込テスト](ReceiptCsv.Read.Tests.md)を実行する。移行中は必要に応じて既存の ReceiptCsv.Read から新しい処理を呼び出し、テストの移行後に旧入口を削除する。DB 初期化順の変更は配置変更と分けて検証する。
+[読込テスト](ReceiptReader.Read.Tests.md)と実装を ReceiptReader.Read に統一し、旧入口を削除した。DB 初期化順と障害時の挙動は[結合テスト](../tests/Integration/Test-Batch.ps1)で確認する。
 
 ## 6. 未決定事項と移行時の注意
 
-- 既存のテストIDは[テスト規約](TEST_CODING_STYLE.md)に従い、仕様書・データ・判定規則・コードを同時に移行する。
-- DB登録結果を表す `ImportResult` の詳細と、`ImportResult`・`FileProcessStatus` の配置は実装前に決める。0件の正常取込と取込済みの省略は区別する。
+- 読込テストの ID は [テスト規約](TEST_CODING_STYLE.md)に従って RR_RE を付け、仕様書・データ・判定規則・コードを合わせた。
+- Services の ReceiptImportService.TryImport は確定時に True（0件を含む）、競合で省略した場合に False を返す。取込件数は呼び出し側が一覧の Count から得る。ファイル単位の結果は Services の FileProcessStatus 列挙型で表す。
 - CSV出力仕様は「出力データが0行の場合」から確認を再開する。テンプレート・訂正用CSVへの AtomicFileWriter 適用範囲もその際に決める。

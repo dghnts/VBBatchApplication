@@ -49,7 +49,7 @@ foreach (var file in File.ReadLines(args[1]).Distinct(StringComparer.OrdinalIgno
             case MethodStatementSyntax m:
                 Access(m, m.Modifiers);
                 if (tests && Attributes(m).Any(a => IsAttribute(a, "TestMethod")))
-                    CheckIds(m, relative);
+                    CheckIds(m);
                 else if (m.HandlesClause == null && m.ImplementsClause == null && !m.Modifiers.Any(K.OverridesKeyword))
                     Name(m, m.Identifier.ValueText, "[A-Z]");
                 if (m.IsKind(K.FunctionStatement) && m.AsClause == null)
@@ -153,9 +153,9 @@ static IEnumerable<AttributeSyntax> Attributes(MethodStatementSyntax m) => m.Att
 static bool IsAttribute(AttributeSyntax a, string name) =>
     Regex.IsMatch(a.Name.ToString(), @"(^|\.)" + name + "(Attribute)?$", RegexOptions.IgnoreCase);
 
-void CheckIds(MethodStatementSyntax m, string relative)
+void CheckIds(MethodStatementSyntax m)
 {
-    var prefix = relative.StartsWith("ReceiptCsv" + Path.DirectorySeparatorChar) ? "([A-Z]{2}_[A-Z]{2}_)?" : "([A-Z]{2}_[A-Z]{2}_)";
+    const string prefix = "([A-Z]{2}_[A-Z]{2}_)";
     var match = Regex.Match(m.Identifier.ValueText, "^" + prefix + @"([A-Z]+)(\d{2})(?:_\2(\d{2}))?$");
     if (!match.Success)
     {

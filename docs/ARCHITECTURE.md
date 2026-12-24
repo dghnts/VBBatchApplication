@@ -10,13 +10,13 @@
 |---|---|---|
 | [App](../src/App/App.vbproj) | Windows Forms でカード明細を表示する | カード明細 CSV を読み、利用月と引き落とし予定月を別々に集計する |
 | [Batch](../src/Batch/Batch.vbproj) | レシートの取込・訂正・購入月別集計を実行する | レシート CSV、SQL Server LocalDB、集計 CSV、ログを扱う |
-| [UnitTests](../tests/Unit/UnitTests.vbproj) | MSTest でバッチを検証する | Batch を参照し、現在は主に ReceiptCsv.Read を検証する |
+| [UnitTests](../tests/Unit/UnitTests.vbproj) | MSTest でバッチを検証する | Batch を参照し、現在は主に ReceiptReader.Read を検証する |
 
 App のカード明細は Batch の集計に含めない。両者は必須列、空白の扱い、日付の制約が異なるため、CSV 読込処理は各アプリで管理する。
 
 ## 2. Batch の再編方針
 
-Core・Data の独立プロジェクトや中間フォルダーは設けない。以下は再編後の配置であり、現行の [ReceiptCsv](../src/Batch/ReceiptCsv.vb) と [ReceiptDatabase](../src/Batch/ReceiptDatabase.vb) は段階的に分割する。クラス単位の移行先と作業順は[バッチのクラス設計書](BATCH_CLASS_DESIGN.md)で管理する。
+Core・Data の独立プロジェクトや中間フォルダーは設けない。[ReceiptReader](../src/Batch/Csv/ReceiptReader.vb) が CSV 読込を担当し、[DataAccess](../src/Batch/DataAccess) が DB 操作を担う。クラス単位の移行先と作業順は[バッチのクラス設計書](BATCH_CLASS_DESIGN.md)で管理する。
 
 | src/Batch からの相対位置 | 担当 |
 |---|---|
@@ -41,9 +41,9 @@ ReceiptReader.Read は検証済みの明細を入力順に `IReadOnlyList(Of Rec
 
 ## 4. 移行時の確認
 
-- [既存の読込テスト](ReceiptCsv.Read.Tests.md)で、入力条件と最初に通知するエラーを確認する。ID の移行は[テスト規約](TEST_CODING_STYLE.md)に従う。
+- [既存の読込テスト](ReceiptReader.Read.Tests.md)で、入力条件と最初に通知するエラーを確認する。ID の移行は[テスト規約](TEST_CODING_STYLE.md)に従う。
 - DB の結合テストでは登録・訂正・同時取込・ロールバックを確認する。ファイル操作では確定後の移動失敗と再実行、集計出力失敗時の既存ファイル保持を確認する。
-- 現在の [Program](../src/Batch/Program.vb) はテンプレート作成前にも DB を初期化する。DB が不要なコマンドの初期化を省く変更は、クラス移動と分けて検証する。
+- [Program](../src/Batch/Program.vb) は引数を先に検証する。ヘルプとテンプレート作成には DB 接続が不要で、引数エラーには終了コード2を返す。
 
 ## 5. 運用と保留事項
 
