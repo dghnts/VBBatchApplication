@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseAppHost>false</UseAppHost>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net$(NETCoreSdkVersion.Split('.')[0]).0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RoslynDir>$(MSBuildToolsPath)/Roslyn/bincore</RoslynDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(RoslynDir)/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.VisualBasic" HintPath="$(RoslynDir)/Microsoft.CodeAnalysis.VisualBasic.dll" />
+  </ItemGroup>
+</Project>

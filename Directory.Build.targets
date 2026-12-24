@@ -1,0 +1,12 @@
+<Project>
+  <Target Name="RunVbLint" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectExtension)' == '.vbproj' and !$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)scripts\')) and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_LintDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)vb-lint</_LintDir>
+      <_LintKind Condition="'$(IsTestProject)' == 'true'">test</_LintKind>
+    </PropertyGroup>
+    <MakeDir Directories="$(_LintDir)" />
+    <WriteLinesToFile File="$(_LintDir)\sources.txt" Lines="@(Compile->'%(FullPath)')" Overwrite="true" Encoding="UTF-8" />
+    <Exec StdOutEncoding="UTF-8" StdErrEncoding="UTF-8" Command="dotnet run --project &quot;$(MSBuildThisFileDirectory)scripts\VbLint&quot; --artifacts-path &quot;$(_LintDir)&quot; -- &quot;$(MSBuildProjectDirectory)&quot; &quot;$(_LintDir)\sources.txt&quot; &quot;$(OptionStrict)&quot; &quot;$(OptionExplicit)&quot; $(_LintKind)" />
+  </Target>
+</Project>

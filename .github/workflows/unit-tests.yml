@@ -3,9 +3,13 @@ name: VB unit tests
 on:
   push:
     paths:
-      - 'src/Batch/**'
-      - 'tests/Unit/**'
-      - '.github/workflows/unit-tests.yml'
+      - 'src/**'
+      - 'tests/**'
+      - 'scripts/VbLint/**'
+      - 'scripts/Test-VbLint.ps1'
+      - 'Directory.Build.targets'
+      - '.github/workflows/**'
+      - 'global.json'
   pull_request:
   workflow_dispatch:
 
@@ -23,5 +27,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Run VB unit tests
+      - uses: microsoft/setup-msbuild@v2
+      - name: Verify lint diagnostics and exit codes
+        shell: pwsh
+        run: ./scripts/Test-VbLint.ps1
+      - name: Build and lint Windows Forms
+        run: msbuild ./src/App/App.vbproj /p:Configuration=Release
+      - name: Lint batch and tests and run VB unit tests
         run: dotnet test ./tests/Unit/UnitTests.vbproj -c Release
